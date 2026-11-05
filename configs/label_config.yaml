@@ -1,0 +1,80 @@
+# Label configuration for Indian Code-Mixed Emotion and Intent Detection
+
+emotion_classification:
+  task_type: "multi_label"
+  allow_multiple: true
+  min_labels_per_sample: 1
+  classes:
+    - id: "JOY"
+      display_name: "Joy"
+      description: "Expression of happiness, pleasure, delight, celebration, excitement, or satisfaction."
+    - id: "SADNESS"
+      display_name: "Sadness"
+      description: "Expression of sorrow, grief, disappointment, loneliness, or depression."
+    - id: "ANGER"
+      display_name: "Anger"
+      description: "Expression of rage, annoyance, resentment, hostility, or indignation."
+    - id: "FEAR"
+      display_name: "Fear"
+      description: "Expression of apprehension, dread, anxiety, panic, or terror."
+    - id: "STRESS_FRUSTRATION"
+      display_name: "Stress & Frustration"
+      description: "Expression of feeling overwhelmed, exasperated, burdened, blocked, or irritable due to obstacles."
+    - id: "NEUTRAL"
+      display_name: "Neutral"
+      description: "Objective statement, factual exchange, or absence of discernible emotional valence."
+  default_fallback: ["NEUTRAL"]
+
+intent_classification:
+  task_type: "single_label"
+  allow_multiple: false
+  classes:
+    - id: "SEEKING_HELP"
+      display_name: "Seeking Help"
+      description: "Direct or indirect plea for assistance, guidance, or problem resolution."
+    - id: "SEEKING_MOTIVATION"
+      display_name: "Seeking Motivation"
+      description: "Looking for encouragement, inspirational words, reassurance, or emotional boost."
+    - id: "VENTING"
+      display_name: "Venting"
+      description: "Expressing bottled-up feelings, complaints, or grievances without necessarily seeking an actionable fix."
+    - id: "ASKING_INFORMATION"
+      display_name: "Asking Information"
+      description: "Inquiring about facts, schedules, locations, procedures, or explanations."
+    - id: "MAKING_REQUEST"
+      display_name: "Making Request"
+      description: "Asking someone politely or directly to perform an action, provide a service, or share a resource."
+    - id: "GRATITUDE"
+      display_name: "Gratitude"
+      description: "Acknowledging kindness, saying thanks, or showing appreciation."
+  ambiguous_state:
+    id: "UNRESOLVED_AMBIGUOUS"
+    display_name: "Unresolved / Ambiguous"
+    description: "Message where intent cannot be reliably determined by annotators. Filtered from normal supervised training unless explicitly included."
+    include_in_training: false
+
+language_identification:
+  task_type: "token_level_sequence"
+  tags:
+    - id: "KN"
+      language: "Kannada"
+      description: "Token in Kannada (Roman transliteration or native Kannada script)"
+    - id: "HI"
+      language: "Hindi"
+      description: "Token in Hindi (Roman transliteration or Devanagari script)"
+    - id: "EN"
+      language: "English"
+      description: "Token in English"
+    - id: "EMOJI"
+      language: "Emoji"
+      description: "Pictographic emoji character or emoji sequence"
+    - id: "OTHER"
+      language: "Other / Symbol"
+      description: "Punctuation, numeral, URL, mention, unknown, or untagged language token"
+  future_tags:
+    - id: "TA"
+      language: "Tamil"
+      description: "Token in Tamil (Roman transliteration or Tamil script)"
+    - id: "TE"
+      language: "Telugu"
+      description: "Token in Telugu (Roman transliteration or Telugu script)"

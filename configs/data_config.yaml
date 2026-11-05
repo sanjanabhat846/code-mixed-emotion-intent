@@ -1,0 +1,73 @@
+# Data configuration for Indian Code-Mixed Emotion and Intent Detection
+
+data_storage:
+  default_format: "jsonl"
+  supported_formats: ["jsonl", "csv"]
+  encoding: "utf-8"
+
+directories:
+  raw: "data/raw"
+  raw_kannada_english: "data/raw/kannada_english"
+  raw_hindi_english: "data/raw/hindi_english"
+  interim: "data/interim"
+  annotated: "data/annotated"
+  processed: "data/processed"
+  splits: "data/splits"
+  external: "data/external"
+
+schema:
+  required_fields:
+    - message_id
+    - original_text
+    - normalized_text
+    - language_pair
+    - source
+    - source_dataset
+    - is_synthetic
+    - collection_date
+    - consent_status
+    - emotion_labels
+    - intent_label
+    - token_language_tags
+    - annotation_status
+    - annotator_ids
+    - quality_flags
+
+  field_types:
+    message_id: "string"
+    original_text: "string"
+    normalized_text: "string"
+    language_pair: "string"
+    source: "string"
+    source_dataset: "string"
+    is_synthetic: "boolean"
+    collection_date: "string"
+    consent_status: "string"
+    emotion_labels: "list"
+    intent_label: "string"
+    token_language_tags: "list"
+    annotation_status: "string"
+    annotator_ids: "list"
+    quality_flags: "list"
+
+splits:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  stratify_column: "intent_label"
+  random_seed: 42
+
+validation_rules:
+  max_text_length: 1000
+  min_text_length: 1
+  allow_empty_text: false
+  duplicate_detection:
+    exact_match: true
+    normalized_match: true
+    minhash_threshold: 0.85
+  privacy:
+    redact_emails: true
+    redact_phone_numbers: true
+    redact_social_handles: true
+    redact_ip_addresses: true
+    mask_token: "[REDACTED]"

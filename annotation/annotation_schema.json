@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeMixedDatasetRecord",
+  "description": "Standard schema for Indian Code-Mixed Emotion and Intent Detection records",
+  "type": "object",
+  "required": [
+    "message_id",
+    "original_text",
+    "normalized_text",
+    "language_pair",
+    "source",
+    "source_dataset",
+    "is_synthetic",
+    "collection_date",
+    "consent_status",
+    "emotion_labels",
+    "intent_label",
+    "token_language_tags",
+    "annotation_status",
+    "annotator_ids",
+    "quality_flags"
+  ],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{6,64}$",
+      "description": "Unique, immutable message identifier"
+    },
+    "original_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Immutable verbatim original text as acquired from source"
+    },
+    "normalized_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Normalized text representation preserving semantics and emotional markers"
+    },
+    "language_pair": {
+      "type": "string",
+      "enum": [
+        "kannada_english",
+        "hindi_english",
+        "tamil_english",
+        "telugu_english"
+      ],
+      "description": "Language pair of the code-mixed sentence"
+    },
+    "source": {
+      "type": "string",
+      "description": "Collection provenance channel (e.g., volunteer_survey, synthetic_fixture, public_repo)"
+    },
+    "source_dataset": {
+      "type": "string",
+      "description": "Specific dataset or batch name from which this record originated"
+    },
+    "is_synthetic": {
+      "type": "boolean",
+      "description": "Flag indicating whether message was synthetically generated or human-written"
+    },
+    "collection_date": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 date when data was collected or ingested (YYYY-MM-DD)"
+    },
+    "consent_status": {
+      "type": "string",
+      "enum": [
+        "CONSENT_GRANTED",
+        "PUBLIC_DOMAIN_RESEARCH",
+        "SYNTHETIC_FIXTURE",
+        "EXPLICIT_OPT_IN",
+        "RESTRICTED",
+        "PENDING_VERIFICATION"
+      ],
+      "description": "Consent status ensuring ethical NLP compliance"
+    },
+    "emotion_labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "JOY",
+          "SADNESS",
+          "ANGER",
+          "FEAR",
+          "STRESS_FRUSTRATION",
+          "NEUTRAL"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 0,
+      "description": "Multi-label emotion classification annotations"
+    },
+    "intent_label": {
+      "type": "string",
+      "enum": [
+        "SEEKING_HELP",
+        "SEEKING_MOTIVATION",
+        "VENTING",
+        "ASKING_INFORMATION",
+        "MAKING_REQUEST",
+        "GRATITUDE",
+        "UNRESOLVED_AMBIGUOUS",
+        "UNANNOTATED"
+      ],
+      "description": "Single-label intent classification annotation"
+    },
+    "token_language_tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["token", "tag"],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string",
+            "enum": ["KN", "HI", "EN", "TA", "TE", "EMOJI", "OTHER"]
+          },
+          "start_char": {
+            "type": "integer"
+          },
+          "end_char": {
+            "type": "integer"
+          }
+        }
+      },
+      "description": "Token-aligned sequence of language identification tags"
+    },
+    "annotation_status": {
+      "type": "string",
+      "enum": [
+        "UNANNOTATED",
+        "IN_REVIEW",
+        "ANNOTATED",
+        "VERIFIED",
+        "REJECTED"
+      ],
+      "description": "Annotation workflow lifecycle state"
+    },
+    "annotator_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Anonymized IDs of human or synthetic annotators"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Diagnostic and validation flags (e.g., HAS_PII, NEAR_DUPLICATE, AMBIGUOUS_INTENT)"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-mixed-emotion-intent"
+version = "0.1.0"
+description = "Multi-task NLP foundation for Indian Code-Mixed Emotion, Intent, and Token-Level Language Identification (Kannada-English, Hindi-English)"
+authors = [
+    { name = "NLP Engineering Team" }
+]
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.3.0",
+    "PyYAML>=6.0.0",
+    "pydantic>=2.5.0",
+    "python-dotenv>=1.0.0",
+    "regex>=2023.0.0",
+    "rich>=13.0.0",
+    "tqdm>=4.66.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "mypy>=1.6.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["preprocessing*", "data_collection*", "data_validation*"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --import-mode=importlib"
+testpaths = [
+    "tests"
+]
+pythonpath = [
+    "."
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true

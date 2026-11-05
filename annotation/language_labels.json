@@ -1,0 +1,53 @@
+{
+  "task": "token_level_language_identification",
+  "version": "1.0.0",
+  "supported_tags": [
+    {
+      "tag": "KN",
+      "language": "Kannada",
+      "script_support": ["Latin", "Kannada"],
+      "description": "Tokens representing Kannada words (in native script or Roman transliteration)",
+      "examples": ["madbeku", "yella", "ivattu", "gottilla", "ನಾಳೆ", "ಚೆನ್ನಾಗಿದೆ"]
+    },
+    {
+      "tag": "HI",
+      "language": "Hindi",
+      "script_support": ["Latin", "Devanagari"],
+      "description": "Tokens representing Hindi words (in native script or Roman transliteration)",
+      "examples": ["nahi", "nahin", "kya", "bhai", "aaj", "होगा", "शुक्रिया"]
+    },
+    {
+      "tag": "EN",
+      "language": "English",
+      "script_support": ["Latin"],
+      "description": "Tokens representing standard English vocabulary or common loan words",
+      "examples": ["help", "project", "deadline", "meeting", "please", "results"]
+    },
+    {
+      "tag": "EMOJI",
+      "language": "Emoji",
+      "script_support": ["Unicode Emoji"],
+      "description": "Pictograms, emoticons, and Unicode emoji sequences",
+      "examples": ["😊", "😭", "🙏", "🔥", "❤️"]
+    },
+    {
+      "tag": "OTHER",
+      "language": "Other / Symbol",
+      "script_support": ["Punctuation", "Digits", "Symbols"],
+      "description": "Numerals, punctuation marks, URL strings, social mentions, or ambiguous tokens",
+      "examples": ["!", "?", "123", "https://...", "@user"]
+    }
+  ],
+  "future_tags": [
+    {
+      "tag": "TA",
+      "language": "Tamil",
+      "description": "Token in Tamil"
+    },
+    {
+      "tag": "TE",
+      "language": "Telugu",
+      "description": "Token in Telugu"
+    }
+  ]
+}

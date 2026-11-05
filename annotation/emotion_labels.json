@@ -1,0 +1,61 @@
+{
+  "task": "emotion_classification",
+  "version": "1.0.0",
+  "type": "multi_label",
+  "labels": [
+    {
+      "id": "JOY",
+      "name": "Joy",
+      "description": "Expression of happiness, delight, celebration, excitement, or satisfaction.",
+      "examples": [
+        "Ivattu exam result banta! Super happy guru! 🎉",
+        "Aaj promotion mil gaya, party to banti hai bro! 😄"
+      ]
+    },
+    {
+      "id": "SADNESS",
+      "name": "Sadness",
+      "description": "Expression of sorrow, grief, disappointment, loneliness, or depression.",
+      "examples": [
+        "Yella plan waste aaytu, romba sad agide.",
+        "Kuch acha nahi lag raha, feeling so low today."
+      ]
+    },
+    {
+      "id": "ANGER",
+      "name": "Anger",
+      "description": "Expression of rage, annoyance, resentment, hostility, or indignation.",
+      "examples": [
+        "Thu nin amman, yella spoil maadbitte!",
+        "Kitna batameez hai ye banda, dimag kharab kar diya!"
+      ]
+    },
+    {
+      "id": "FEAR",
+      "name": "Fear",
+      "description": "Expression of apprehension, dread, anxiety, panic, or terror.",
+      "examples": [
+        "Kathe ಮುಗೀತು, papa ge gottadre baytidare bayam aagtide.",
+        "Bohot darr lag raha hai interview ka, pata nahi kya hoga."
+      ]
+    },
+    {
+      "id": "STRESS_FRUSTRATION",
+      "name": "Stress & Frustration",
+      "description": "Expression of feeling overwhelmed, exasperated, burdened, blocked, or irritable due to obstacles.",
+      "examples": [
+        "Coding bug solve aagte illa, tension jaasti aagide work deadlines inda.",
+        "Traffic itna worst hai, roz 2 ghante phas ke dimaag fat jata hai."
+      ]
+    },
+    {
+      "id": "NEUTRAL",
+      "name": "Neutral",
+      "description": "Objective statement, factual exchange, or absence of discernible emotional valence.",
+      "examples": [
+        "Naale meeting 10 am ge start aagatte.",
+        "Train ka arrival time 4 baje scheduled hai."
+      ]
+    }
+  ]
+}

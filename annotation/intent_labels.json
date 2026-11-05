@@ -1,0 +1,72 @@
+{
+  "task": "intent_classification",
+  "version": "1.0.0",
+  "type": "single_label",
+  "labels": [
+    {
+      "id": "SEEKING_HELP",
+      "name": "Seeking Help",
+      "description": "Direct or indirect plea for assistance, guidance, or problem resolution.",
+      "examples": [
+        "En madbeku gottagtha illa, please help madi guru.",
+        "Mera laptop crash ho gaya, please help me fix this."
+      ]
+    },
+    {
+      "id": "SEEKING_MOTIVATION",
+      "name": "Seeking Motivation",
+      "description": "Looking for encouragement, inspirational words, reassurance, or an emotional boost.",
+      "examples": [
+        "Confidence full low aagide, give me some courage guys.",
+        "Padhai me bilkul focus nahi ban raha, thoda motivate kardo yaar."
+      ]
+    },
+    {
+      "id": "VENTING",
+      "name": "Venting",
+      "description": "Expressing bottled-up feelings, complaints, or grievances without necessarily seeking an actionable fix.",
+      "examples": [
+        "Yellaru nanna neglect madtare, thumba ಬೇಜಾರಾಗಿದೆ completely fed up.",
+        "Sab kuch ek saath galat ho raha hai, life is totally unfair right now."
+      ]
+    },
+    {
+      "id": "ASKING_INFORMATION",
+      "name": "Asking Information",
+      "description": "Inquiring about facts, schedules, locations, procedures, or explanations.",
+      "examples": [
+        "Metro timing ivattu night eshtu baratte?",
+        "Admission form submit karne ki last date kab tak hai?"
+      ]
+    },
+    {
+      "id": "MAKING_REQUEST",
+      "name": "Making Request",
+      "description": "Asking someone politely or directly to perform an action, provide a service, or share a resource.",
+      "examples": [
+        "Aa notes pdf forward madi please.",
+        "Bhai zara repo ka access jaldi share kar dena."
+      ]
+    },
+    {
+      "id": "GRATITUDE",
+      "name": "Gratitude",
+      "description": "Acknowledging kindness, saying thanks, or showing appreciation.",
+      "examples": [
+        "Thumbaa thanks brother, timely help maadidira!",
+        "Shukriya bhai, aapki advice se bohot fayda hua!"
+      ]
+    }
+  ],
+  "ambiguous_state": {
+    "id": "UNRESOLVED_AMBIGUOUS",
+    "name": "Unresolved / Ambiguous",
+    "description": "Message where intent cannot be reliably deduced or is conflicting. Flagged for review; excluded from default single-label model training.",
+    "examples": [
+      "Hmm okay okay.",
+      "Aisa kya...",
+      "Got it."
+    ],
+    "is_trainable": false
+  }
+}

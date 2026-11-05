@@ -1,0 +1,51 @@
+project:
+  name: "indian-code-mixed-emotion-intent"
+  title: "Indian Code-Mixed Emotion and Intent Detection"
+  version: "0.1.0"
+  description: "Multi-task NLP foundation for Indian Code-Mixed Emotion, Intent, and Token-Level Language Identification"
+  primary_author: "NLP Engineering Team"
+  license: "Apache-2.0"
+
+environment:
+  python_version: "3.11"
+  deterministic: true
+  random_seed: 42
+
+supported_languages:
+  mvp:
+    - pair_id: "kannada_english"
+      native_name: "Kannada"
+      iso_code: "kn"
+      script_variants: ["Latn", "Knda"]
+    - pair_id: "hindi_english"
+      native_name: "Hindi"
+      iso_code: "hi"
+      script_variants: ["Latn", "Deva"]
+  planned_future:
+    - pair_id: "tamil_english"
+      native_name: "Tamil"
+      iso_code: "ta"
+      script_variants: ["Latn", "Taml"]
+    - pair_id: "telugu_english"
+      native_name: "Telugu"
+      iso_code: "te"
+      script_variants: ["Latn", "Telu"]
+
+paths:
+  data_root: "data"
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  annotated_dir: "data/annotated"
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+  external_dir: "data/external"
+  config_dir: "configs"
+  annotation_dir: "annotation"
+  reports_dir: "reports"
+  logs_dir: "logs"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_to_file: true
+  log_filename: "logs/execution.log"

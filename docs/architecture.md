@@ -1,7 +1,7 @@
 # System Architecture: Indian Code-Mixed Emotion and Intent Detection
 
-**Version:** 0.1.0  
-**Domain:** Natural Language Processing / Multi-Task Learning for Low-Resource & Code-Mixed Vernaculars  
+**Version:** 0.1.0
+**Domain:** Natural Language Processing / Multi-Task Learning for Low-Resource & Code-Mixed Vernaculars
 **Scope:** Data Engineering, Ingestion, Preprocessing, Taxonomy, and Quality Assurance Foundation.
 
 ---

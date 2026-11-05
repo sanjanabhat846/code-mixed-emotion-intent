@@ -85,27 +85,79 @@ class DatasetRegistry:
         )
         self.register(
             DatasetMetadata(
-                dataset_id="hindi_english_multimodal_emotion",
-                name="Hindi-English Code-Mixed Conversation Benchmark",
-                source_url="https://github.com/sentimix/hindi-english-emotion",
+                dataset_id="semeval_2020_task9_hi_en",
+                name="SemEval-2020 Task 9 SentiMix Hindi-English",
+                source_url="https://github.com/Prashant-Patwa/SentiMix",
                 language_pair="hindi_english",
-                license="CC-BY-NC 4.0",
-                permitted_usage="non_commercial_research",
+                license="Creative Commons Attribution 4.0 International (CC-BY 4.0)",
+                permitted_usage="academic_research",
                 original_label_schema={
-                    "task": "emotion_classification",
-                    "labels": ["joy", "sadness", "anger", "fear", "neutral", "disgust"]
+                    "task": "sentiment_and_token_lid",
+                    "sentence_labels": ["positive", "negative", "neutral"],
+                    "token_labels": ["hin", "eng", "EMT", "O", "mixed"],
                 },
-                emotion_mapping={
-                    "joy": "JOY",
-                    "sadness": "SADNESS",
-                    "anger": "ANGER",
-                    "fear": "FEAR",
-                    "neutral": "NEUTRAL"
-                },
+                emotion_mapping={},
                 intent_mapping={},
                 download_status="not_downloaded",
                 processing_status="raw",
-                notes="Disgust should be mapped to STRESS_FRUSTRATION or reviewed by annotators."
+                notes="Sentence sentiment is not emotion; token tags align with HI/EN/EMOJI/OTHER.",
+            )
+        )
+        self.register(
+            DatasetMetadata(
+                dataset_id="gluecos_hi_en",
+                name="GLUECoS Hindi-English Benchmark",
+                source_url="https://github.com/microsoft/GLUECoS",
+                language_pair="hindi_english",
+                license="MIT (Code) / Upstream Academic",
+                permitted_usage="non_commercial_research",
+                original_label_schema={
+                    "task": "code_switched_multitask",
+                    "tasks": ["LID", "POS", "NER", "Sentiment"],
+                },
+                emotion_mapping={},
+                intent_mapping={},
+                download_status="not_downloaded",
+                processing_status="raw",
+                notes="Centralized benchmark suite with automated setup scripts.",
+            )
+        )
+        self.register(
+            DatasetMetadata(
+                dataset_id="lince_hi_en",
+                name="LinCE Linguistic Code-Switching Evaluation (Hindi-English)",
+                source_url="https://ritual.uh.edu/lince/",
+                language_pair="hindi_english",
+                license="Research Only",
+                permitted_usage="academic_research",
+                original_label_schema={
+                    "task": "lid_and_sentiment",
+                    "labels": ["lang1", "lang2", "mixed", "other", "positive", "negative", "neutral"],
+                },
+                emotion_mapping={},
+                intent_mapping={},
+                download_status="not_downloaded",
+                processing_status="raw",
+                notes="Accessible via Hugging Face datasets library.",
+            )
+        )
+        self.register(
+            DatasetMetadata(
+                dataset_id="volunteer_study_kn_hi",
+                name="Ethical Consent-Based Volunteer Study",
+                source_url="local://data_collection/templates/volunteer_submission_template.csv",
+                language_pair="kannada_english",
+                license="CC-BY 4.0 / Explicit Opt-In",
+                permitted_usage="open_source_research",
+                original_label_schema={
+                    "task": "multi_task_emotion_intent_lid",
+                    "consent": "EXPLICIT_OPT_IN",
+                },
+                emotion_mapping={},
+                intent_mapping={},
+                download_status="verified",
+                processing_status="raw",
+                notes="Direct volunteer submissions with verified participant consent.",
             )
         )
         self.register(

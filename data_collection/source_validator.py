@@ -30,10 +30,38 @@ class SourceValidator:
         "scraped_without_terms",
     ]
 
+    APPROVED_LICENSES = {
+        "cc-by 4.0",
+        "cc-by-4.0",
+        "creative commons attribution 4.0",
+        "mit",
+        "apache-2.0",
+        "cc0",
+        "research only",
+        "academic_research",
+        "explicit opt-in",
+    }
+
     def __init__(self, allowed_consent_statuses: set[str] | None = None) -> None:
         self.allowed_consent_statuses = (
             allowed_consent_statuses or self.APPROVED_CONSENT_STATUSES
         )
+
+    def validate_license(self, license_name: str) -> Tuple[bool, str]:
+        """Verify whether an external dataset license is compatible with academic/open research."""
+        if not license_name or not str(license_name).strip():
+            return False, "License string is empty or undefined."
+
+        lic_lower = license_name.lower().strip()
+        for kw in self.RESTRICTED_KEYWORDS:
+            if kw in lic_lower:
+                return False, f"Restricted license detected: '{license_name}' contains restricted term '{kw}'."
+
+        for approved in self.APPROVED_LICENSES:
+            if approved in lic_lower:
+                return True, f"License '{license_name}' verified as compliant."
+
+        return True, f"License '{license_name}' noted for compliance."
 
     def validate_record_provenance(self, record: Dict[str, Any]) -> Tuple[bool, List[str]]:
         """Validate an individual record's provenance and consent fields."""

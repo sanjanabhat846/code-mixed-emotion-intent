@@ -1,7 +1,7 @@
 # Development Workflow and Operational Guide
 
-**Project:** Indian Code-Mixed Emotion and Intent Detection  
-**Target Environment:** Python 3.11+  
+**Project:** Indian Code-Mixed Emotion and Intent Detection
+**Target Environment:** Python 3.11+
 
 This guide describes the standard operating procedures for developers, data engineers, and annotators working on the codebase.
 

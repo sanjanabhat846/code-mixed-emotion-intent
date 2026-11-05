@@ -1,0 +1,81 @@
+# Ambiguous Romanized tokens requiring context-aware disambiguation
+# Format: token -> { default: lang, disambiguation_rules: [...] }
+
+ambiguous_tokens:
+  to:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["ab", "tum", "hum", "yeh", "voh", "kya", "toh", "hai", "tha", "ho", "aao", "jaao", "phir", "fir"]
+    en_neighbors: ["go", "going", "want", "went", "welcome", "listen", "talk", "talking", "refer", "thanks", "back", "next", "close", "related", "due", "prior", "according"]
+
+  is:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["baat", "din", "liye", "waqt", "jagah", "shehar", "kaam", "tarah", "desh", "vajah"]
+    en_neighbors: ["he", "she", "it", "this", "that", "there", "what", "who", "which", "where", "how", "here", "name", "problem", "time"]
+
+  in:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["logon", "dinon", "baaton", "sab", "dino", "logo"]
+    en_neighbors: ["live", "work", "stay", "believe", "interested", "participate", "involved", "fill", "check", "log", "sign", "the", "a", "an", "my", "our", "your"]
+
+  me:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["ghar", "office", "duniya", "dil", "dimaag", "safar", "bus", "train", "room", "kamre", "pyaar", "zindagi", "raaste", "college", "school"]
+    en_neighbors: ["give", "tell", "help", "show", "call", "send", "ask", "let", "follow", "with", "for", "to", "about", "behind", "after", "beside"]
+
+  us:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["din", "jagah", "waqt", "baat", "tarah", "ladke", "ladki", "aadmi", "aurat", "vajah", "samay"]
+    en_neighbors: ["let", "give", "tell", "help", "show", "call", "send", "join", "visit", "contact", "support", "with", "for", "to", "about"]
+
+  so:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["jaao", "gaya", "gayi", "raha", "rahi", "utho", "mat"]
+    en_neighbors: ["much", "many", "happy", "sad", "good", "bad", "tired", "excited", "beautiful", "hard", "far", "long", "fast", "slow", "that", "why"]
+
+  no:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["re", "baba", "yaar"]
+    en_neighbors: ["one", "body", "thing", "problem", "way", "idea", "time", "doubt", "worries", "chance", "matter"]
+
+  mat:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["karo", "karna", "bolo", "bolna", "jaao", "aao", "dekho", "suno", "chinta", "tension", "le", "lo", "ro"]
+    en_neighbors: ["yoga", "door", "floor", "welcome", "sitting", "sleeping", "bath"]
+
+  man:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["nahi", "nahin", "nhi", "karta", "karti", "hai", "tha", "mera", "meri", "apna"]
+    en_neighbors: ["old", "young", "tall", "good", "great", "iron", "spider", "super", "bat", "the", "a"]
+
+  band:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["karo", "kardo", "hoga", "hogi", "hai", "tha", "thi", "dukaan", "office", "school", "college", "rasta"]
+    en_neighbors: ["rock", "music", "jazz", "rubber", "hair", "wrist", "the", "a"]
+
+  kal:
+    default_kn: KN
+    default_hi: HI
+    kn_neighbors: ["meeting", "ide", "idhe", "banni", "hogona", "bartini", "madona", "kelsa", "exam", "class"]
+    hi_neighbors: ["aana", "jaana", "milenge", "subah", "shaam", "raat", "aaya", "tha", "thi", "karenge"]
+
+  he:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["pakistan", "bhai", "yaar", "kaha", "kerta", "hota", "kehta", "tauq", "ghra"]
+    en_neighbors: ["is", "was", "will", "would", "can", "could", "should", "said", "did", "has", "had", "goes", "thinks"]
+
+  main:
+    default_en: EN
+    default_hi: HI
+    hi_neighbors: ["bhi", "toh", "to", "nahi", "nahin", "nhi", "ja", "raha", "rahi", "hoon", "tha", "karta", "kartaa"]
+    en_neighbors: ["road", "street", "gate", "door", "character", "role", "point", "issue", "branch", "reason", "actor"]

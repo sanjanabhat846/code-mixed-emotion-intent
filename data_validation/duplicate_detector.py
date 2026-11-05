@@ -59,19 +59,27 @@ class DuplicateDetector:
         ngram_cache = [
             self._get_char_ngrams(str(r.get(field_to_check, "")).strip()) for r in records
         ]
+        ngram_lens = [len(s) for s in ngram_cache]
 
+        threshold = self.near_duplicate_threshold
         for i in range(n):
             set1 = ngram_cache[i]
-            if not set1:
+            len1 = ngram_lens[i]
+            if len1 == 0:
                 continue
             for j in range(i + 1, n):
-                set2 = ngram_cache[j]
-                if not set2:
+                len2 = ngram_lens[j]
+                if len2 == 0:
                     continue
+                min_len = len1 if len1 < len2 else len2
+                max_len = len2 if len1 < len2 else len1
+                if (min_len / max_len) < threshold:
+                    continue
+                set2 = ngram_cache[j]
                 intersection = len(set1.intersection(set2))
                 union = len(set1.union(set2))
                 sim = intersection / union if union > 0 else 0.0
-                if self.near_duplicate_threshold <= sim < 1.0:
+                if threshold <= sim < 1.0:
                     near_dups.append((i, j, round(sim, 4)))
 
         return near_dups

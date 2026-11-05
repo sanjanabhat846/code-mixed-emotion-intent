@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 import yaml
 import json
 
@@ -23,15 +23,16 @@ class SpellingVariantHandler:
         "maadbeku": "madbeku",
         "madbaeku": "madbeku",
         "maadbek": "madbeku",
+        "madbek": "madbeku",
         "aithu": "aaytu",
         "aythu": "aaytu",
         "aytu": "aaytu",
         "aayithu": "aaytu",
         "thumba": "tumba",
-        "thumba": "tumba",
         "gothilla": "gottilla",
         "gothila": "gottilla",
         "gottila": "gottilla",
+        "gotilla": "gottilla",
         "svalpa": "swalpa",
         "solpa": "swalpa",
         "bek": "beku",
@@ -80,13 +81,21 @@ class SpellingVariantHandler:
         "pls": "please",
     }
 
-    def __init__(self, custom_lexicon_path: Optional[Path | str] = None) -> None:
-        self.kannada_variants = dict(self.DEFAULT_KANNADA_VARIANTS)
-        self.hindi_variants = dict(self.DEFAULT_HINDI_VARIANTS)
+    def __init__(self, custom_lexicon_path: Optional[Union[Path, str]] = None) -> None:
+        self.kannada_variants: Dict[str, str] = dict(self.DEFAULT_KANNADA_VARIANTS)
+        self.hindi_variants: Dict[str, str] = dict(self.DEFAULT_HINDI_VARIANTS)
+
+        # Check for default config file if custom path not supplied
+        default_config = Path(__file__).resolve().parent.parent / "configs" / "spelling_variants.yaml"
         if custom_lexicon_path:
             self.load_custom_lexicon(custom_lexicon_path)
+        elif default_config.exists():
+            try:
+                self.load_custom_lexicon(default_config)
+            except Exception as e:
+                logger.warning("Could not auto-load default spelling config %s: %s", default_config, e)
 
-    def load_custom_lexicon(self, path: Path | str) -> None:
+    def load_custom_lexicon(self, path: Union[Path, str]) -> None:
         """Load external user-defined orthographic variant lexicon."""
         file_p = Path(path)
         if not file_p.exists():
@@ -95,10 +104,11 @@ class SpellingVariantHandler:
         with open(file_p, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f) if file_p.suffix in [".yaml", ".yml"] else json.load(f)
 
-        if "kannada" in data:
-            self.kannada_variants.update(data["kannada"])
-        if "hindi" in data:
-            self.hindi_variants.update(data["hindi"])
+        if isinstance(data, dict):
+            if "kannada" in data and isinstance(data["kannada"], dict):
+                self.kannada_variants.update({k.lower(): v.lower() for k, v in data["kannada"].items()})
+            if "hindi" in data and isinstance(data["hindi"], dict):
+                self.hindi_variants.update({k.lower(): v.lower() for k, v in data["hindi"].items()})
         logger.info("Custom spelling lexicon loaded from %s", file_p)
 
     def canonicalize_token(
@@ -107,6 +117,7 @@ class SpellingVariantHandler:
         """Normalize an individual token if a known variant mapping exists.
 
         Returns (canonical_token, was_replaced).
+        Never guesses or replaces words not in the lexicon.
         """
         tok_lower = token.lower()
 

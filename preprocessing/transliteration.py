@@ -1,15 +1,28 @@
 """Indic Transliteration Interface Module.
 
 Provides an optional, modular integration point for Indic transliteration engines
-(such as AI4Bharat IndicXlit) with strict preservation of Romanized inputs.
+(such as AI4Bharat IndicXlit or offline lexicons) with strict preservation of Romanized inputs.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import logging
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class TransliterationResult:
+    """Rich metadata detailing transliteration execution without mutating original text."""
+
+    original_text: str
+    transliterated_text: Optional[str]
+    was_transliterated: bool
+    engine: str
+    target_script: str
+    token_mappings: Dict[str, str]
 
 
 class IndicTransliterationInterface:
@@ -45,6 +58,10 @@ class IndicTransliterationInterface:
                 "gottilla": "ಗೊತ್ತಿಲ್ಲ",
                 "ivattu": "ಇವತ್ತು",
                 "naale": "ನಾಳೆ",
+                "nanu": "ನಾನು",
+                "college": "college",
+                "ge": "ಗೆ",
+                "hogtini": "ಹೋಗ್ತೀನಿ",
             },
             "hi": {
                 "nahin": "नहीं",
@@ -56,6 +73,9 @@ class IndicTransliterationInterface:
                 "bhai": "भाई",
                 "dost": "दोस्त",
                 "aaj": "आज",
+                "mujhe": "मुझे",
+                "jaana": "जाना",
+                "hai": "है",
             },
         }
 
@@ -65,7 +85,9 @@ class IndicTransliterationInterface:
             logger.debug("Unsupported transliteration language code: %s", lang_code)
             return None
 
-        clean_token = token.lower().strip()
+        clean_token = token.lower().strip(".,!?:;\"'()[]{}")
+        if not clean_token:
+            return None
 
         if self.use_mock_engine:
             return self.mock_transliterations.get(lang_code, {}).get(clean_token, None)
@@ -92,13 +114,44 @@ class IndicTransliterationInterface:
         self, text: str, lang_code: str
     ) -> Optional[str]:
         """Transliterate known Indic tokens in a sentence while preserving English tokens and emojis."""
+        result = self.transliterate_with_metadata(text, lang_code)
+        return result.transliterated_text
+
+    def transliterate_with_metadata(
+        self, text: str, lang_code: str
+    ) -> TransliterationResult:
+        """Transliterate text and return rich metadata detailing which tokens were converted."""
         if not text:
-            return text
+            return TransliterationResult(
+                original_text=text,
+                transliterated_text=text,
+                was_transliterated=False,
+                engine="none",
+                target_script=lang_code,
+                token_mappings={},
+            )
 
         tokens = text.split()
-        converted_tokens = []
+        converted_tokens: List[str] = []
+        mappings: Dict[str, str] = {}
+        was_translit = False
+
         for t in tokens:
             translit = self.transliterate_token(t, lang_code)
-            converted_tokens.append(translit if translit else t)
+            if translit and translit != t:
+                converted_tokens.append(translit)
+                mappings[t] = translit
+                was_translit = True
+            else:
+                converted_tokens.append(t)
 
-        return " ".join(converted_tokens)
+        engine_name = "mock_lexicon" if self.use_mock_engine else ("indicxlit_api" if self.api_url else "none")
+
+        return TransliterationResult(
+            original_text=text,
+            transliterated_text=" ".join(converted_tokens),
+            was_transliterated=was_translit,
+            engine=engine_name,
+            target_script=lang_code,
+            token_mappings=mappings,
+        )

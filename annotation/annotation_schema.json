@@ -155,6 +155,40 @@
         "type": "string"
       },
       "description": "Diagnostic and validation flags (e.g., HAS_PII, NEAR_DUPLICATE, AMBIGUOUS_INTENT)"
+    },
+    "source_message_id": {
+      "type": "string",
+      "description": "Original raw identifier from source dataset or initial ingestion"
+    },
+    "duplicate_group_id": {
+      "type": "string",
+      "description": "Deterministic identifier grouping exact-duplicate records"
+    },
+    "canonical_record_id": {
+      "type": "string",
+      "description": "Identifier of the primary canonical record for this duplicate group"
+    },
+    "is_canonical": {
+      "type": "boolean",
+      "description": "Whether this record is the primary canonical instance of a duplicate group"
+    },
+    "annotator_id": {
+      "type": "string",
+      "description": "Specific annotator assigned or submitting this record"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["HIGH", "MEDIUM", "LOW", "UNSPECIFIED"],
+      "description": "Annotator confidence rating"
+    },
+    "annotator_notes": {
+      "type": "string",
+      "description": "Optional notes or rationale from the annotator"
+    },
+    "adjudication_status": {
+      "type": "string",
+      "enum": ["NOT_REQUIRED", "PENDING", "RESOLVED", "AMBIGUOUS"],
+      "description": "Status of adjudication between multiple annotators"
     }
   },
   "additionalProperties": false

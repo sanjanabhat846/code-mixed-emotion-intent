@@ -4,7 +4,7 @@
 
 [![Python Version](https://img.shields.io/badge/python-3.11+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-85%20passed-brightgreen.svg)]()
 
 ---
 
@@ -69,7 +69,11 @@ code-mixed-emotion-intent/
 │   ├── dataset_loader.py            # Format-agnostic loader with raw immutability checks
 │   ├── source_validator.py          # Provenance, license, and consent validator
 │   ├── privacy_filter.py            # PII detector & redactor (phone, email, handles)
-│   └── corpus_builder.py            # Standard record assembler with SHA-256 IDs
+│   ├── corpus_builder.py            # Standard record assembler with SHA-256 IDs
+│   ├── benchmark_parsers.py         # DravidianCodeMix, SentiMix, and Volunteer parsers
+│   └── templates/
+│       ├── volunteer_collection_guide.md # Volunteer consent framework and guidelines
+│       └── volunteer_submission_template.csv # Standard volunteer contribution template
 │
 ├── data_validation/
 │   ├── __init__.py
@@ -77,13 +81,15 @@ code-mixed-emotion-intent/
 │   ├── duplicate_detector.py        # Exact and character n-gram near-duplicate detector
 │   ├── label_validator.py           # Multi-task label and combination validator
 │   ├── language_pair_validator.py   # Script and token tag cross-pair validator
-│   └── quality_report.py            # Comprehensive Markdown/JSON quality auditing
+│   ├── quality_report.py            # Comprehensive Markdown/JSON quality auditing
+│   └── cmi_calculator.py            # Gambäck & Das (2014) Code-Mixing Index & script profiler
 │
 ├── scripts/
 │   ├── setup_environment.py         # Directory and configuration validation CLI
 │   ├── inspect_dataset.py           # Sample preview and field inspection CLI
 │   ├── validate_dataset.py          # Batch validation and quality audit CLI
-│   └── generate_dataset_statistics.py # Token length, class balance, and vocabulary stats
+│   ├── generate_dataset_statistics.py # Token length, class balance, and vocabulary stats
+│   └── ingest_real_datasets.py      # Real benchmark and volunteer ingestion CLI
 │
 ├── tests/
 │   ├── fixtures/
@@ -94,7 +100,9 @@ code-mixed-emotion-intent/
 │   ├── test_schema.py               # Schema integrity and constraint unit tests
 │   ├── test_duplicates.py           # Exact and near-duplicate detection unit tests
 │   ├── test_data_validation.py      # Multi-task label, script, and PII unit tests
-│   └── test_pipeline.py             # End-to-end pipeline integration tests
+│   ├── test_pipeline.py             # End-to-end pipeline integration tests
+│   ├── test_cmi.py                  # Code-Mixing Index unit tests
+│   └── test_benchmark_ingestion.py  # Benchmark parsing, licensing, & consent tests
 │
 ├── notebooks/
 │   └── 01_dataset_exploration.ipynb # Interactive exploration and audit notebook
@@ -102,9 +110,13 @@ code-mixed-emotion-intent/
 ├── docs/
 │   ├── architecture.md              # Deep dive into system design and data lifecycle
 │   ├── data_dictionary.md           # Authoritative specification of all schema fields
-│   └── development_workflow.md      # Step-by-step developer and annotator workflow
+│   ├── development_workflow.md      # Step-by-step developer and annotator workflow
+│   ├── dataset_source_review.md     # In-depth benchmark review (DravidianCodeMix, SemEval, GLUECoS, LinCE)
+│   └── data_collection_workflow.md  # Standard operating procedures for real data collection
 │
 ├── reports/                         # Audit reports and statistical summaries
+│   ├── phase1_collection_status.md  # Phase 1 progress report toward the 3,000 target
+│   └── phase1_interim_audit.md      # Audit of real ingested interim records
 ├── logs/                            # Runtime execution logs
 ├── .gitignore                       # Git ignore rules protecting large data tiers
 ├── .env.example                     # Environment variables template
@@ -182,13 +194,41 @@ python scripts/generate_dataset_statistics.py --file tests/fixtures/synthetic_sa
 
 ---
 
-## 6. How to Use the Preprocessing Pipeline in Code
+## 6. Preprocessing Pipeline & Token-Level Language Identification
+
+Phase 3 introduces an end-to-end, production-grade text preprocessing and token-level language identification pipeline.
+
+### Key Capabilities:
+- **Unicode NFC Normalization:** Preserves native Kannada and Devanagari vowel signs (matras), virama/halant, and combining marks.
+- **Emoji & Emoticon Isolation:** Handles single emojis, ZWJ sequences (`👨‍💻`, `🤦‍♂️`), variation selectors (`❤️`), flags, and ASCII emoticons (`:)`, `<3`) without token boundary disruption.
+- **Traceable Character Offsets:** Maintains exact start-inclusive, end-exclusive Unicode character offsets in both normalized and original text.
+- **Decoupled Script Detection:** Accurately separates orthographic script (`KANNADA`, `DEVANAGARI`, `LATIN`, `TAMIL`, `TELUGU`, `EMOJI`, `COMMON`) from linguistic language.
+- **Layered Token-Level Language Identification:** Identifies `KN`, `HI`, `EN`, `EMOJI`, and `OTHER` via script rules, grammatical postpositions, high-coverage lexicons, context disambiguation, and smoothed character n-gram models.
+- **Benchmark Evaluation:** Evaluated on 80,813 aligned SemEval-2020 Task 9 tokens, achieving **79.98% accuracy** and **0.8627 macro F1** (across valid classes) without neural training.
+
+### Run Preprocessing Over Full 7,008-Record Corpus:
+
+```bash
+python scripts/run_preprocessing.py
+```
+
+Outputs are written to:
+- `data/processed/kannada_english/kannada_english_preprocessed.jsonl` (3,504 records)
+- `data/processed/hindi_english/hindi_english_preprocessed.jsonl` (3,504 records)
+
+### Run Preprocessing Quality & Benchmark Validation:
+
+```bash
+python scripts/validate_preprocessed_data.py
+```
+
+### Python API Usage:
 
 ```python
 from preprocessing.pipeline import PreprocessingPipeline
 
 # Initialize modular pipeline
-pipeline = PreprocessingPipeline()
+pipeline = PreprocessingPipeline(confidence_threshold=0.65)
 
 # Example: Kannada-English code-mixed sentence with spelling variation and emoji
 utterance = "En maadbeku gottagtha illa, please help madi guru! 🎉"
@@ -200,20 +240,16 @@ print("Normalized Text:", result.normalized_text)
 print("Spelling Replacements:", result.spelling_replacements)
 # Output: {'maadbeku': 'madbeku'}
 
-print("Token Language Tags:")
-for t in result.token_tags:
-    print(f"  {t['token']:<12} -> {t['tag']}")
-# Output:
-#   en           -> KN
-#   madbeku      -> KN
-#   gottagtha    -> KN
-#   illa         -> KN
-#   please       -> EN
-#   help         -> EN
-#   madi         -> KN
-#   guru         -> KN
-#   🎉           -> EMOJI
+print("Tokens with Character Offsets and Language Tags:")
+for t in result.tokens:
+    print(f"  [{t['start_offset']:>2}:{t['end_offset']:>2}] {t['normalized_token']:<12} -> {t['language_tag']} ({t['identification_method']}, conf={t['language_confidence']})")
 ```
+
+For complete technical specifications, see:
+- [`docs/person1_handover.md`](docs/person1_handover.md) (Comprehensive Person 1 Engineering Handover)
+- [`docs/preprocessing_architecture.md`](docs/preprocessing_architecture.md)
+- [`docs/preprocessing_model_handover.md`](docs/preprocessing_model_handover.md)
+- [`reports/phase3_completion_report.md`](reports/phase3_completion_report.md)
 
 ---
 

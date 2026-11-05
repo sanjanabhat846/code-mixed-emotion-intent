@@ -17,6 +17,7 @@ from .duplicate_detector import DuplicateDetector
 from .schema_validator import SchemaValidator
 from .label_validator import LabelValidator
 from .language_pair_validator import LanguagePairValidator
+from .cmi_calculator import CodeMixingIndexCalculator
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,7 @@ class QualityReporter:
         self.duplicate_detector = DuplicateDetector()
         self.label_validator = LabelValidator()
         self.language_pair_validator = LanguagePairValidator()
+        self.cmi_calculator = CodeMixingIndexCalculator()
 
     def generate_report(
         self, records: List[Dict[str, Any]], dataset_name: str = "Dataset Batch"
@@ -98,6 +100,24 @@ class QualityReporter:
                 if "PII_" in f or "REDACTED" in f:
                     privacy_issues += 1
 
+        # 11. Code-Mixing Index (CMI) and Script Profiling
+        cmi_scores = []
+        verified_cm_count = 0
+        dominant_lang_counter: Counter[str] = Counter()
+        aggregate_script_counter: Counter[str] = Counter()
+
+        for r in records:
+            _, metrics = self.cmi_calculator.calculate_record_cmi(r)
+            cmi_scores.append(metrics.cmi_score)
+            if metrics.is_code_mixed:
+                verified_cm_count += 1
+            dominant_lang_counter[metrics.dominant_language] += 1
+            for script_name, ratio in metrics.script_distribution.items():
+                if ratio > 0:
+                    aggregate_script_counter[script_name] += 1
+
+        avg_cmi = round(float(sum(cmi_scores) / total_records), 2) if total_records > 0 else 0.0
+
         report: Dict[str, Any] = {
             "dataset_name": dataset_name,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -107,6 +127,13 @@ class QualityReporter:
                 "invalid_records_count": len(invalid_records),
                 "conformance_rate": round(len(valid_records) / total_records, 4),
                 "missing_fields_summary": dict(missing_fields_counter),
+            },
+            "code_mixing_metrics": {
+                "mean_cmi": avg_cmi,
+                "verified_code_mixed_count": verified_cm_count,
+                "code_mixed_ratio": round(verified_cm_count / total_records, 4) if total_records > 0 else 0.0,
+                "dominant_language_distribution": dict(dominant_lang_counter),
+                "scripts_detected": dict(aggregate_script_counter),
             },
             "language_pair_distribution": dict(lang_pair_counts),
             "provenance": {
@@ -196,6 +223,15 @@ class QualityReporter:
         md.append(f"- **Records with PII Concerns:** {priv.get('records_with_privacy_concerns')}")
         for flag, cnt in priv.get("quality_flags_summary", {}).items():
             md.append(f"- `{flag}`: {cnt}")
+        md.append("")
+
+        # Code-Mixing Index (CMI)
+        cmi_data = report.get("code_mixing_metrics", {})
+        md.append("## 7. Code-Mixing Index (CMI) & Script Distribution")
+        md.append(f"- **Mean CMI Score:** {cmi_data.get('mean_cmi', 0.0):.2f}")
+        md.append(f"- **Verified Code-Mixed Utterances:** {cmi_data.get('verified_code_mixed_count', 0)} ({cmi_data.get('code_mixed_ratio', 0.0) * 100:.2f}%)")
+        md.append(f"- **Dominant Language Breakdown:** {cmi_data.get('dominant_language_distribution', {})}")
+        md.append(f"- **Scripts Present:** {cmi_data.get('scripts_detected', {})}")
         md.append("")
 
         return "\n".join(md)

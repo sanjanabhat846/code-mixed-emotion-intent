@@ -1,4 +1,4 @@
-# Python
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *$py.class
@@ -31,6 +31,7 @@ env/
 .env
 .env.local
 .env.*.local
+.env*.local
 *.pem
 *.key
 
@@ -38,33 +39,40 @@ env/
 data/raw/*
 !data/raw/**/.gitkeep
 data/interim/*
-!data/interim/.gitkeep
+!data/interim/**/.gitkeep
 data/processed/*
-!data/processed/.gitkeep
+!data/processed/**/.gitkeep
 data/splits/*
-!data/splits/.gitkeep
+!data/splits/**/.gitkeep
 data/external/*
-!data/external/.gitkeep
+!data/external/**/.gitkeep
 data/annotated/*
-!data/annotated/.gitkeep
+!data/annotated/**/.gitkeep
 
-# Do NOT ignore test fixtures
-!tests/fixtures/*
-
-# Large dataset files
+# Large dataset files & formats
 *.parquet
 *.h5
 *.arrow
 *.tar.gz
 *.zip
 *.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Model checkpoints directory
+checkpoints/
 
 # Logs and runtime artifacts
 logs/*
 !logs/.gitkeep
 *.log
-reports/*
-!reports/.gitkeep
+
+# Reports: allow audited Markdown documentation, exclude runtime JSON/CSV/data dumps
+reports/*.json
+reports/*.csv
+reports/*.tsv
 
 # Testing & Coverage
 .pytest_cache/

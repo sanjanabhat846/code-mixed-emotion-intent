@@ -1,8 +1,8 @@
 # Data Dictionary: Indian Code-Mixed Dataset Schema
 
-**Schema Version:** 1.0.0  
-**Storage Formats:** JSON Lines (`.jsonl`), CSV (`.csv`)  
-**Character Encoding:** UTF-8  
+**Schema Version:** 1.0.0
+**Storage Formats:** JSON Lines (`.jsonl`), CSV (`.csv`)
+**Character Encoding:** UTF-8
 
 This document provides the authoritative specification for all fields, types, allowable values, and validation constraints enforced throughout the pipeline.
 

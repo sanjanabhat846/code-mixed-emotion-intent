@@ -6,9 +6,12 @@ phone numbers (focusing on Indian telecom patterns), social handles, and URLs.
 
 from __future__ import annotations
 
+import json
 import logging
+from pathlib import Path
 import re
 from typing import Any, Dict, List, Tuple
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +40,7 @@ class PrivacyFilter:
 
     def __init__(self, mask_token: str = "[REDACTED]") -> None:
         self.mask_token = mask_token
+        self.audit_log: List[Dict[str, Any]] = []
 
     def detect_pii(self, text: str) -> Dict[str, List[str]]:
         """Identify any PII entities present within the text string."""
@@ -84,9 +88,10 @@ class PrivacyFilter:
         return sanitized, applied_flags
 
     def filter_record(self, record: Dict[str, Any]) -> Dict[str, Any]:
-        """Apply PII inspection and redaction to a dataset record."""
+        """Apply PII inspection and redaction to a dataset record with audit logging."""
         updated = dict(record)
         raw_text = updated.get("original_text", "")
+        msg_id = updated.get("message_id", "unknown_id")
 
         pii_detections = self.detect_pii(raw_text)
         if pii_detections:
@@ -100,4 +105,25 @@ class PrivacyFilter:
             if not updated.get("normalized_text") or updated.get("normalized_text") == raw_text:
                 updated["normalized_text"] = sanitized_text
 
+            # Record auditable entry WITHOUT exposing raw sensitive data
+            audit_entry = {
+                "message_id": msg_id,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "redactions": {k: len(v) for k, v in pii_detections.items()},
+                "flags_applied": flags,
+            }
+            self.audit_log.append(audit_entry)
+
         return updated
+
+    def filter_batch(self, records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Filter a collection of records and maintain aggregated privacy audit trails."""
+        return [self.filter_record(r) for r in records]
+
+    def export_audit_log(self, output_path: Path | str) -> None:
+        """Export privacy audit entries to JSON for compliance auditing."""
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(self.audit_log, f, indent=2)
+        logger.info("Exported %d privacy audit records to %s", len(self.audit_log), path)

@@ -5,6 +5,7 @@ from .duplicate_detector import DuplicateDetector
 from .label_validator import LabelValidator
 from .language_pair_validator import LanguagePairValidator
 from .quality_report import QualityReporter
+from .cmi_calculator import CodeMixingIndexCalculator, CMIMetrics
 
 __all__ = [
     "SchemaValidator",
@@ -12,4 +13,6 @@ __all__ = [
     "LabelValidator",
     "LanguagePairValidator",
     "QualityReporter",
+    "CodeMixingIndexCalculator",
+    "CMIMetrics",
 ]

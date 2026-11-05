@@ -1,0 +1,137 @@
+# Configuration of Roman-script orthographic variants for Indian Code-Mixed text
+# Format: variant -> canonical form
+
+kannada:
+  # Pronouns & addresses
+  naanu: nanu
+  naan: nanu
+  neenu: ninu
+  neen: ninu
+  avaru: avru
+  ivaru: ivru
+  # Auxiliary & modal verbs
+  maadbeku: madbeku
+  madbaeku: madbeku
+  maadbek: madbeku
+  madbek: madbeku
+  maadodu: madodu
+  madoke: madoke
+  maadoke: madoke
+  maadi: madi
+  maadu: madu
+  aithu: aaytu
+  aythu: aaytu
+  aytu: aaytu
+  aayithu: aaytu
+  agide: aagide
+  aagidhe: aagide
+  aagidhe: aagide
+  gothilla: gottilla
+  gothila: gottilla
+  gottila: gottilla
+  gotilla: gottilla
+  gothu: gottu
+  bek: beku
+  baeku: beku
+  beda: beda
+  bedave: beda
+  bedappa: beda
+  ila: illa
+  ille: illa
+  ildhe: illade
+  # Motion & action verbs
+  hogona: hogona
+  hogonaa: hogona
+  hogbeku: hogbeku
+  hogtini: hogtini
+  hogtheeni: hogtini
+  barthini: bartini
+  barteeni: bartini
+  baralla: barolla
+  # Adverbs & expressions
+  thumba: tumba
+  thumba: tumba
+  svalpa: swalpa
+  solpa: swalpa
+  ivath: ivattu
+  ivathu: ivattu
+  eega: eega
+  ega: eega
+  naale: nale
+  yavaga: yaavaga
+  yaavag: yaavaga
+  hegidya: hegidiya
+  hegdira: hegidira
+  chennagide: chennagide
+  channagide: chennagide
+  chenagide: chennagide
+  changide: chennagide
+  chennagidhe: chennagide
+  kelsa: kelasa
+  dayavittu: dayavittu
+  dhanyavadagalu: dhanyavada
+  # Common colloquial particles
+  kanro: kano
+  kanri: kano
+  guruu: guru
+  magaa: maga
+
+hindi:
+  # Negation & affirmations
+  nahi: nahin
+  nhi: nahin
+  nahii: nahin
+  nhn: nahin
+  haan: haan
+  haa: haan
+  hn: haan
+  # Adverbs & intensifiers
+  bohot: bahut
+  bhot: bahut
+  boht: bahut
+  bahuth: bahut
+  bht: bahut
+  zaraa: zara
+  jara: zara
+  zyada: zyada
+  jyada: zyada
+  # Verbs & modals
+  kro: karo
+  karoo: karo
+  krna: karna
+  krenge: karenge
+  karengey: karenge
+  kya: kya
+  kyaa: kya
+  kye: kya
+  kyu: kyun
+  kyun: kyun
+  kyon: kyun
+  kyuki: kyunki
+  kyunki: kyunki
+  hogya: ho_gaya
+  hogaya: ho_gaya
+  hoga: hoga
+  hogi: hogi
+  raha: raha
+  rahi: rahi
+  rahey: rahe
+  # Greetings & conversational markers
+  acha: achha
+  accha: achha
+  achhaa: achha
+  sukriya: shukriya
+  shukriyaa: shukriya
+  shukria: shukriya
+  dosth: dost
+  dostoo: dosto
+  yar: yaar
+  yrr: yaar
+  yaar: yaar
+  bhaiya: bhai
+  bhaai: bhai
+  bhau: bhai
+  plz: please
+  pls: please
+  thanx: thanks
+  thx: thanks

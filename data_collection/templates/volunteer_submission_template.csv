@@ -1,0 +1,5 @@
+submission_id,participant_pseudonym,consent_confirmed,language_pair,message_text,intended_emotion_hint,intended_intent_hint,submission_date
+vol_sub_001,vol_user_8f12,TRUE,kannada_english,Ivattu project deadline ide swalpa help madtira please?,STRESS_FRUSTRATION,SEEKING_HELP,2026-11-05
+vol_sub_002,vol_user_8f12,TRUE,kannada_english,Result banta guru sakkath khushi aagide! 🎉,JOY,GRATITUDE,2026-11-05
+vol_sub_003,vol_user_3a77,TRUE,hindi_english,Bhai repo ka access jaldi share kar dena please.,NEUTRAL,MAKING_REQUEST,2026-11-05
+vol_sub_004,vol_user_3a77,TRUE,hindi_english,Traffic itna worst tha do ghante phas ke dimag kharab ho gaya.,ANGER,VENTING,2026-11-05

@@ -1,0 +1,160 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Phase 5 Multi-Task Model — Centralised Configuration
+# Project: Indian Code-Mixed Emotion & Intent Detection
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Encoder options ───────────────────────────────────────────────────────────
+encoders:
+  - name: "muril"                        # PRIMARY encoder
+    hf_name: "google/muril-base-cased"
+    hidden_size: 768
+    max_seq_length: 128
+  - name: "indicbert_v2"
+    hf_name: "ai4bharat/IndicBERTv2-MLM-only"
+    hidden_size: 768
+    max_seq_length: 128
+  - name: "xlm-roberta-base"             # Phase 4 baseline for fair comparison
+    hf_name: "xlm-roberta-base"
+    hidden_size: 768
+    max_seq_length: 128
+
+default_encoder: "muril"
+
+# ── Task heads & losses ───────────────────────────────────────────────────────
+tasks:
+  emotion:
+    num_labels: 6
+    # Ordered to match baselines.common.data_loader.EMOTION_LABELS
+    label_names: ["ANGER", "FEAR", "JOY", "NEUTRAL", "SADNESS", "STRESS_FRUSTRATION"]
+    loss: "focal"                        # focal | bce_weighted
+    focal_gamma: 2.0
+    focal_alpha: null                    # null = auto from class frequencies
+    label_smoothing: 0.0
+    threshold: 0.5                       # sigmoid threshold for prediction
+
+  intent:
+    num_labels: 6
+    # Ordered to match baselines.common.data_loader.INTENT_LABELS
+    label_names:
+      ["ASKING_INFORMATION", "GRATITUDE", "MAKING_REQUEST",
+       "SEEKING_HELP", "SEEKING_MOTIVATION", "VENTING"]
+    loss: "cross_entropy_weighted"       # cross_entropy_weighted | focal
+    label_smoothing: 0.05
+
+  lid:
+    num_labels: 5
+    # Integer mapping matches docs/preprocessing_model_handover.md
+    label_names: ["KN", "HI", "EN", "EMOJI", "OTHER"]
+    label2idx: {KN: 0, HI: 1, EN: 2, EMOJI: 3, OTHER: 4}
+    loss: "cross_entropy_weighted"
+    # Mask LID loss for KN-EN records (auto-predicted, not human-verified)
+    mask_automatic_labels: true
+    # Also mask tokens where language_confidence < this threshold
+    confidence_threshold: 0.65
+
+# ── Multi-task loss weighting ─────────────────────────────────────────────────
+loss_weighting:
+  # uncertainty: Kendall et al. (2018) learnable log-variance (DEFAULT)
+  # fixed:       L = w1*L_em + w2*L_int + w3*L_lid
+  # gradnorm:    gradient-norm balancing (no extra parameters)
+  strategy: "uncertainty"
+  fixed_weights:
+    emotion: 1.0
+    intent: 1.0
+    lid: 0.5                             # LID weighted lower (partly-masked ground truth)
+
+# ── Context window (disabled until conversation IDs available) ────────────────
+context_window:
+  enabled: false
+  max_prev_turns: 2
+  separator_token: "[SEP]"
+
+# ── Training recipe ───────────────────────────────────────────────────────────
+training:
+  seeds: [42, 123, 456]
+  epochs: 8
+  batch_size: 16
+  gradient_accumulation_steps: 2        # effective batch = 32
+  learning_rate: 3.0e-5
+  lr_schedule: "linear_warmup"
+  warmup_ratio: 0.10
+  weight_decay: 0.01
+  grad_clip: 1.0
+  fp16: false                            # true only if CUDA available
+  bf16: false                            # true for Apple MPS (set via --device mps)
+  patience: 3                            # early stopping on mean_macro_f1
+  metric_for_best_model: "mean_macro_f1" # mean of emotion_macro_f1 + intent_macro_f1
+  dataloader_num_workers: 0             # 0 = main process (safe for MPS)
+  dropout: 0.1
+  classifier_dropout: 0.1
+  max_seq_length: 128
+
+# ── Cross-lingual curriculum ──────────────────────────────────────────────────
+cross_lingual_curriculum:
+  enabled: true
+  stages:
+    - name: "hi_en_pretrain"
+      language_pairs: ["hindi_english"]
+      epochs: 4
+      learning_rate: 3.0e-5
+      description: "Stage 1: pre-train on Hindi-English (SemEval LID ground truth)"
+    - name: "joint_finetune"
+      language_pairs: ["hindi_english", "kannada_english"]
+      epochs: 4
+      learning_rate: 1.0e-5             # lower LR for fine-tune stage
+      description: "Stage 2: joint fine-tuning on both language pairs"
+
+# ── Class imbalance handling ──────────────────────────────────────────────────
+class_imbalance:
+  # Inverse-frequency class weights computed from training set
+  compute_weights_from_data: true
+  # Oversample rare emotion classes in training DataLoader
+  oversample_rare_emotions: true
+  oversampling_ratio: 0.5               # minority-to-majority ratio after oversampling
+
+# ── Hyperparameter optimisation (Optuna) ──────────────────────────────────────
+hpo:
+  n_trials: 30
+  timeout_seconds: 7200                  # 2 hours wall-clock
+  n_startup_trials: 5                    # random exploration before TPE kicks in
+  pruner: "median"                       # MedianPruner
+  n_warmup_steps: 1                      # epochs before pruning eligible
+  hpo_epochs: 2                          # short runs per trial for speed
+  hpo_max_train_samples: null            # null = full training set
+  storage: "sqlite:///reports/hpo/optuna.db"
+  study_name: "multitask_phase5"
+  search_space:
+    learning_rate:
+      type: "log_float"
+      low: 1.0e-5
+      high: 5.0e-5
+    batch_size:
+      type: "categorical"
+      choices: [16, 32]
+    loss_weight_emotion:
+      type: "categorical"
+      choices: [0.5, 1.0, 2.0]
+    loss_weight_intent:
+      type: "categorical"
+      choices: [0.5, 1.0, 2.0]
+    focal_gamma:
+      type: "categorical"
+      choices: [1.0, 2.0, 3.0]
+    warmup_ratio:
+      type: "categorical"
+      choices: [0.05, 0.10, 0.15]
+
+# ── Checkpoint & output paths ─────────────────────────────────────────────────
+paths:
+  checkpoints_root: "multitask/checkpoints"
+  best_checkpoint:  "multitask/checkpoints/best"
+  results_root:     "reports/multitask"
+  hpo_root:         "reports/hpo"
+  logs_root:        "logs/multitask"
+
+# ── Inference ─────────────────────────────────────────────────────────────────
+inference:
+  default_checkpoint: "multitask/checkpoints/best"
+  emotion_threshold: 0.5
+  batch_size: 32
+  use_preprocessing_pipeline: true

@@ -34,7 +34,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["preprocessing*", "data_collection*", "data_validation*"]
+include = ["preprocessing*", "data_collection*", "data_validation*", "baselines*", "multitask*", "advanced*"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"

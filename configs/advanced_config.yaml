@@ -1,0 +1,94 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Phase 6 Advanced Improvements — Centralised Configuration
+# Project: Indian Code-Mixed Emotion & Intent Detection
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── 1. Domain-Adaptive Pre-Training (DAPT) ───────────────────────────────────
+dapt:
+  base_encoder: "google/muril-base-cased"
+  mlm_probability: 0.15
+  epochs: 3
+  batch_size: 16
+  learning_rate: 5.0e-5
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_seq_length: 128
+  output_dir: "multitask/checkpoints/dapt_muril"
+
+# ── 2. Data Augmentation (Training split ONLY) ────────────────────────────────
+augmentation:
+  enabled: true
+  max_augmented_factor: 2.0             # increase training set size up to 2x
+  transliteration:
+    prob: 0.30                         # back-transliteration probability
+    strategy: "rule_based"             # rule_based | indic_trans
+  code_switch:
+    prob: 0.25                         # bilingual lexicon switching probability
+    max_swapped_words: 3
+  synonym_replace:
+    prob: 0.20                         # synonym substitution probability
+    max_replacements: 2
+  preserve_test_isolation: true        # strictly fail if val/test set is passed
+
+# ── 3. Emoji & Sarcasm Modeling ──────────────────────────────────────────────
+emoji_sarcasm:
+  emoji_embedding_dim: 32
+  extract_sentiment_polarity: true     # compute emoji sentiment valence
+  sarcasm_slice:
+    contrast_threshold: 0.6            # polarity mismatch threshold for sarcasm detection
+    min_slice_samples: 50
+    output_report: "reports/phase6_sarcasm_evaluation.md"
+
+# ── 4. Parameter-Efficient LLM Tuning (PEFT/LoRA) ─────────────────────────────
+peft_llm:
+  base_model: "Qwen/Qwen2.5-0.5B-Instruct"
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules: ["q_proj", "v_proj", "k_proj", "o_proj"]
+  epochs: 3
+  batch_size: 8
+  learning_rate: 2.0e-4
+  max_seq_length: 256
+  output_dir: "multitask/checkpoints/peft_lora"
+
+# ── 5. Knowledge Distillation & Latency Benchmark ────────────────────────────
+distillation:
+  student_layers: 4                    # 4-layer truncated MuRIL
+  student_hidden_size: 768
+  temperature: 3.0                     # distillation softmax temperature
+  alpha_kd: 0.7                        # weight for soft student-teacher KL divergence
+  alpha_task: 0.3                      # weight for ground-truth task losses
+  epochs: 6
+  learning_rate: 5.0e-5
+  output_dir: "multitask/checkpoints/distilled_student"
+  benchmark:
+    batch_sizes: [1, 8, 32]
+    num_warmup: 20
+    num_runs: 100
+    report_path: "reports/phase6_latency_benchmark.md"
+
+# ── 6. Calibration & Confidence (Temperature Scaling) ────────────────────────
+calibration:
+  method: "temperature_scaling"        # post-hoc Platt / temperature scaling
+  max_iter: 50
+  lr: 0.01
+  selective_prediction:
+    enabled: true
+    confidence_threshold: 0.45         # below this, return "UNCERTAIN"
+    uncertain_label: "UNCERTAIN"
+  report_path: "reports/phase6_calibration_report.md"
+
+# ── 7. Explainability (Integrated Gradients) ──────────────────────────────────
+explainability:
+  method: "integrated_gradients"       # integrated_gradients | grad_input
+  num_steps: 20
+  baseline_token: "[PAD]"
+  attribution_top_k: 5
+  report_path: "reports/phase6_explanations.md"
+
+# ── Reports & Ablation Table ──────────────────────────────────────────────────
+reports:
+  ablation_report: "reports/phase6_ablation_results.md"
+  distillation_report: "reports/phase6_latency_benchmark.md"
+  calibration_report: "reports/phase6_calibration_report.md"

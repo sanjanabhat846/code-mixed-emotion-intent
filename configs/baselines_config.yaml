@@ -1,0 +1,140 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Phase 4 Baseline Models — Centralised Configuration
+# Project: Indian Code-Mixed Emotion & Intent Detection
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Reproducibility seeds — 3 seeds for mean/std reporting
+seeds: [42, 123, 456]
+
+# Language pairs and tasks to evaluate
+language_pairs: [kannada_english, hindi_english]
+tasks: [emotion, intent]
+
+# Paths (relative to project root)
+paths:
+  processed_data_root: "data/processed"
+  checkpoints_root:    "baselines/checkpoints"
+  results_root:        "reports/baselines"
+  scaffold_data_root:  "data/scaffold"   # synthetic data when processed/ is empty
+
+# Data splits (must match data_config.yaml)
+splits:
+  train_ratio: 0.70
+  val_ratio:   0.15
+  test_ratio:  0.15
+
+# Emotion task: multi-label strategy
+#   binary_relevance — one OvR classifier per label (default)
+#   label_powerset   — treat label combinations as single-label classes
+emotion_strategy: "binary_relevance"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. Classical Baseline — TF-IDF char n-grams + LR / LinearSVC
+# ─────────────────────────────────────────────────────────────────────────────
+classical:
+  vectorizer:
+    analyzer:    "char_wb"       # char n-grams with word-boundary padding
+    ngram_range: [2, 5]
+    sublinear_tf: true
+    max_features: 200000
+    min_df: 2
+    strip_accents: null          # preserve Unicode chars (Devanagari, Kannada)
+  classifiers:
+    - name: "logistic_regression"
+      params:
+        C: 1.0
+        max_iter: 1000
+        solver: "lbfgs"
+    - name: "linear_svc"
+      params:
+        C: 1.0
+        max_iter: 2000
+  output_dir: "baselines/checkpoints/classical"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. Neural Baseline — fastText embeddings + BiLSTM
+# ─────────────────────────────────────────────────────────────────────────────
+bilstm:
+  embeddings:
+    # Path relative to project root; leave null to train from scratch
+    pretrained_path: "data/external/cc.mul.300.bin"
+    embedding_dim: 300
+    freeze: false                # allow fine-tuning of embeddings
+    oov_strategy: "mean"         # mean of all embeddings for OOV tokens
+  model:
+    hidden_dim: 256
+    num_layers: 2
+    dropout: 0.3
+    bidirectional: true
+  training:
+    batch_size: 64
+    epochs: 30
+    learning_rate: 1.0e-3
+    weight_decay: 1.0e-5
+    patience: 5                  # early stopping patience (val macro-F1)
+    grad_clip: 1.0
+  output_dir: "baselines/checkpoints/bilstm"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. Transformer Baselines — XLM-RoBERTa-base & mBERT
+# ─────────────────────────────────────────────────────────────────────────────
+transformer:
+  models:
+    - name: "xlm-roberta-base"
+      hf_name: "xlm-roberta-base"
+    - name: "mbert"
+      hf_name: "bert-base-multilingual-cased"
+  training:
+    max_seq_length: 128
+    batch_size: 16
+    eval_batch_size: 32
+    epochs: 3
+    learning_rate: 2.0e-5
+    warmup_ratio: 0.10
+    weight_decay: 0.01
+    fp16: false                  # set true if CUDA GPU available
+    metric_for_best_model: "macro_f1"
+    load_best_model_at_end: true
+  output_dir: "baselines/checkpoints/transformer"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. LLM Zero / Few-Shot Baseline
+# ─────────────────────────────────────────────────────────────────────────────
+llm:
+  # provider: gemini | openai
+  provider: "gemini"
+  models:
+    gemini: "gemini-1.5-flash"
+    openai: "gpt-4o-mini"
+  modes:
+    - "zero_shot"
+    - "few_shot"
+  few_shot:
+    k: 3                         # examples per class
+    sampling: "stratified"       # stratified | random
+  max_test_samples: 200          # cap for cost control; null = full test set
+  temperature: 0.0               # greedy decoding for reproducibility
+  output_format: "json"          # model must return JSON
+  retry_on_parse_error: 3
+  output_dir: "reports/baselines/llm"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Scaffold synthetic data (used when data/processed/ is empty)
+# ─────────────────────────────────────────────────────────────────────────────
+scaffold:
+  n_samples_per_language_pair: 300
+  emotion_labels:
+    - [JOY]
+    - [SADNESS]
+    - [ANGER]
+    - [FEAR]
+    - [STRESS_FRUSTRATION]
+    - [NEUTRAL]
+    - [JOY, STRESS_FRUSTRATION]
+  intent_labels:
+    - SEEKING_HELP
+    - SEEKING_MOTIVATION
+    - VENTING
+    - ASKING_INFORMATION
+    - MAKING_REQUEST
+    - GRATITUDE

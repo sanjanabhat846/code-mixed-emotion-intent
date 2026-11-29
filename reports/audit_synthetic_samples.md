@@ -1,19 +1,19 @@
-# Quality Audit Report: synthetic_samples.jsonl
-**Generated:** 2026-11-05T13:31:23.197831+00:00
-**Total Records:** 7
+# Quality Audit Report: synthetic_samples.csv
+**Generated:** 2026-11-29T03:54:51.685196+00:00
+**Total Records:** 2
 
 ## 1. Schema Conformance
-- **Valid Records:** 7
-- **Invalid Records:** 0
-- **Conformance Rate:** 100.00%
+- **Valid Records:** 0
+- **Invalid Records:** 2
+- **Conformance Rate:** 0.00%
 
 ## 2. Language Pair Distribution
-- `kannada_english`: 3
-- `hindi_english`: 4
+- `kannada_english`: 1
+- `hindi_english`: 1
 
 ## 3. Data Authenticity
-- **Human-Written:** 0
-- **Synthetic Fixtures:** 7 (100.00%)
+- **Human-Written:** 2
+- **Synthetic Fixtures:** 0 (0.00%)
 
 ## 4. Duplicate Assessment
 - **Exact Duplicate Clusters:** 0
@@ -22,24 +22,19 @@
 
 ## 5. Label Distributions
 ### Emotion Frequencies (Multi-Label)
-- **JOY**: 2
-- **STRESS_FRUSTRATION**: 2
-- **NEUTRAL**: 3
+- **JOY**: 1
 - **ANGER**: 1
 
 ### Intent Frequencies (Single-Label)
 - **GRATITUDE**: 1
-- **SEEKING_HELP**: 1
-- **ASKING_INFORMATION**: 1
-- **VENTING**: 2
-- **MAKING_REQUEST**: 1
-- **UNRESOLVED_AMBIGUOUS**: 1
+- **VENTING**: 1
 
 ## 6. Privacy & Diagnostic Flags
-- **Records with PII Concerns:** 2
-- `SYNTHETIC_DATA`: 7
-- `CONTAINS_EMOJI`: 3
-- `MULTI_EMOTION`: 1
-- `PII_EMAIL_REDACTED`: 1
-- `PII_PHONE_REDACTED`: 1
-- `AMBIGUOUS_INTENT`: 1
+- **Records with PII Concerns:** 0
+- `SYNTHETIC_DATA`: 2
+
+## 7. Code-Mixing Index (CMI) & Script Distribution
+- **Mean CMI Score:** 0.00
+- **Verified Code-Mixed Utterances:** 0 (0.00%)
+- **Dominant Language Breakdown:** {'KN': 1, 'HI': 1}
+- **Scripts Present:** {'Latin': 2}

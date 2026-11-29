@@ -43,7 +43,9 @@ class SynonymAugmenter:
         for w in words:
             clean_w = re.sub(r"[^\w]", "", w.lower())
             if replaced < self.max_replacements and clean_w in EMOTION_INTENT_SYNONYMS and random.random() < self.prob:
-                sub = random.choice(EMOTION_INTENT_SYNONYMS[clean_w])
+                choices = EMOTION_INTENT_SYNONYMS[clean_w]
+                preferred = {"angry": "gussa", "sad": "udas"}.get(clean_w)
+                sub = preferred if preferred in choices else random.choice(choices)
                 new_words.append(sub)
                 replaced += 1
             else:

@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 class DatasetLoader:
     """Robust file loader and saver with format detection and data tier integrity checks."""
 
-    ALLOWED_FORMATS = {".jsonl", ".csv", ".json"}
+    ALLOWED_FORMATS = {".jsonl", ".csv", ".json", ".tsv"}
     DATA_TIERS = {"raw", "interim", "annotated", "processed", "splits", "external"}
 
     def __init__(self, base_data_dir: Path | str = "data") -> None:
@@ -38,6 +38,8 @@ class DatasetLoader:
             records = self._load_jsonl(path)
         elif suffix == ".csv":
             records = self._load_csv(path)
+        elif suffix == ".tsv":
+            records = self._load_csv(path, sep="\t")
         elif suffix == ".json":
             records = self._load_json(path)
         else:
@@ -67,10 +69,10 @@ class DatasetLoader:
                     )
         return records
 
-    def _load_csv(self, path: Path) -> List[Dict[str, Any]]:
+    def _load_csv(self, path: Path, sep: str = ",") -> List[Dict[str, Any]]:
         records: List[Dict[str, Any]] = []
         try:
-            df = pd.read_csv(path, encoding="utf-8", dtype=object)
+            df = pd.read_csv(path, sep=sep, encoding="utf-8", dtype=object)
             df = df.where(pd.notnull(df), None)
             records = df.to_dict(orient="records")
             # Parse serialized JSON fields if present in CSV columns
@@ -131,6 +133,9 @@ class DatasetLoader:
         elif suffix == ".json":
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(records, f, ensure_ascii=False, indent=2)
+        elif suffix == ".tsv":
+            df = pd.DataFrame(records)
+            df.to_csv(path, sep="\t", index=False, encoding="utf-8")
         else:
             raise ValueError(f"Unsupported format '{suffix}' for saving records.")
 

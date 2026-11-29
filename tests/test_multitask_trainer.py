@@ -72,3 +72,79 @@ def test_curriculum_stages():
     assert len(curric.stages) == 2
     assert curric.stages[0].language_pairs == ["hindi_english"]
     assert "kannada_english" in curric.stages[1].language_pairs
+
+
+def test_weighted_loss_with_intent_weights():
+    import torch
+    from multitask.model.loss import WeightedMultiTaskLoss
+
+    w_int = torch.tensor([1.0, 2.0, 1.0, 1.5, 1.0, 1.0])
+    loss_fn = WeightedMultiTaskLoss(strategy="fixed", intent_weight=w_int)
+    res = loss_fn(
+        emotion_logits=torch.randn(2, 6, requires_grad=True),
+        intent_logits=torch.randn(2, 6, requires_grad=True),
+        lid_logits=torch.randn(2, 4, 5, requires_grad=True),
+        emotion_labels=torch.randint(0, 2, (2, 6)).float(),
+        intent_labels=torch.randint(0, 6, (2,)),
+        lid_labels=torch.randint(0, 5, (2, 4)),
+        lid_loss_mask=torch.ones(2, 4),
+    )
+    assert res["loss"].dim() == 0
+    res["loss"].backward()
+
+
+def test_predictor_handles_preprocessed_message():
+    from types import SimpleNamespace
+    import torch
+    from multitask.inference.predictor import MultiTaskPredictor
+
+    predictor = object.__new__(MultiTaskPredictor)
+    predictor.device = torch.device("cpu")
+    predictor.emotion_threshold = 0.5
+    predictor.preprocessor = SimpleNamespace(
+        process=lambda text, language_pair="hindi_english": SimpleNamespace(normalized_text="normalized hello yaar")
+    )
+
+    class DummyTok:
+        def __call__(self, text, max_length=128, padding="max_length", truncation=True, return_tensors="pt", return_offsets_mapping=True):
+            words = text.split()
+            offs = []
+            pos = 0
+            for w in words:
+                offs.append((pos, pos + len(w)))
+                pos += len(w) + 1
+            return {
+                "input_ids": torch.ones((1, len(words)), dtype=torch.long),
+                "attention_mask": torch.ones((1, len(words)), dtype=torch.long),
+                "offset_mapping": torch.tensor([offs], dtype=torch.long),
+            }
+
+    class DummyModel:
+        max_seq_length = 128
+        def __call__(self, input_ids, attention_mask):
+            b, t = input_ids.shape
+            return SimpleNamespace(
+                emotion_logits=torch.zeros((b, 6)),
+                intent_logits=torch.zeros((b, 6)),
+                lid_logits=torch.zeros((b, t, 5)),
+            )
+
+    predictor.tokenizer = DummyTok()
+    predictor.model = DummyModel()
+    out = predictor.predict("RAW HELLO YAAR!!", language_pair="hindi_english")
+    assert out["normalized_text"] == "normalized hello yaar"
+    assert len(out["token_lids"]) == 3
+
+
+def test_bilstm_config_override_preserves_nested_training_keys():
+    from baselines.neural.bilstm_fasttext import BiLSTMBaseline
+
+    b = BiLSTMBaseline(
+        task="intent",
+        language_pair="kannada_english",
+        config_override={"training": {"epochs": 1}},
+        device="cpu",
+    )
+    assert b.cfg["training"]["epochs"] == 1
+    assert "batch_size" in b.cfg["training"]
+    assert "learning_rate" in b.cfg["training"]

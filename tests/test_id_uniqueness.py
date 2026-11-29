@@ -14,10 +14,16 @@ def project_root():
     return Path(__file__).resolve().parent.parent
 
 
+def _require_interim(kn_path: Path, hi_path: Path | None = None) -> None:
+    if not kn_path.exists() or (hi_path is not None and not hi_path.exists()):
+        pytest.skip("Local gitignored interim corpus files not present on disk.")
+
+
 def test_unique_primary_ids_and_counts(project_root):
     loader = DatasetLoader()
     kn_path = project_root / "data" / "interim" / "kannada_english_real_interim.jsonl"
     hi_path = project_root / "data" / "interim" / "hindi_english_real_interim.jsonl"
+    _require_interim(kn_path, hi_path)
 
     kn_records = loader.load_file(kn_path)
     hi_records = loader.load_file(hi_path)
@@ -40,6 +46,7 @@ def test_source_message_id_and_provenance_preserved(project_root):
     loader = DatasetLoader()
     kn_path = project_root / "data" / "interim" / "kannada_english_real_interim.jsonl"
     hi_path = project_root / "data" / "interim" / "hindi_english_real_interim.jsonl"
+    _require_interim(kn_path, hi_path)
 
     for path in [kn_path, hi_path]:
         records = loader.load_file(path)
@@ -53,6 +60,7 @@ def test_source_message_id_and_provenance_preserved(project_root):
 def test_duplicate_group_integrity(project_root):
     loader = DatasetLoader()
     kn_path = project_root / "data" / "interim" / "kannada_english_real_interim.jsonl"
+    _require_interim(kn_path)
     records = loader.load_file(kn_path)
 
     # Group by duplicate_group_id
@@ -86,6 +94,7 @@ def test_schema_compliance_of_enriched_interim(project_root):
 
     kn_path = project_root / "data" / "interim" / "kannada_english_real_interim.jsonl"
     hi_path = project_root / "data" / "interim" / "hindi_english_real_interim.jsonl"
+    _require_interim(kn_path, hi_path)
 
     all_records = loader.load_file(kn_path) + loader.load_file(hi_path)
     valid_recs, invalid_recs = validator.validate_dataset(all_records)

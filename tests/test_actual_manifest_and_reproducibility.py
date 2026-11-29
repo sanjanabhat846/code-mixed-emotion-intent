@@ -25,8 +25,14 @@ def project_root():
     return Path(__file__).resolve().parent.parent
 
 
+def _require_file(path: Path) -> None:
+    if not path.exists():
+        pytest.skip(f"Local gitignored artifact not present: {path}")
+
+
 def test_actual_master_manifest_integrity(project_root):
     manifest_path = project_root / "data" / "annotated" / "batches" / "master_batch_assignment_manifest.json"
+    _require_file(manifest_path)
     assert manifest_path.exists(), "Master batch assignment manifest not found on disk!"
 
     with open(manifest_path, "r", encoding="utf-8") as f:
@@ -54,6 +60,8 @@ def test_actual_master_manifest_integrity(project_root):
 
 def test_batch_file_existence_and_task_counts(project_root):
     batches_dir = project_root / "data" / "annotated" / "batches"
+    _require_file(batches_dir / "kannada_english")
+    _require_file(batches_dir / "hindi_english")
     loader = DatasetLoader()
 
     total_tasks_a = 0
@@ -101,6 +109,8 @@ def test_canonical_arithmetic_invariant_and_discrepancy_resolution(project_root)
     and verify the exact 97-record duplicate discrepancy resolution.
     """
     batches_dir = project_root / "data" / "annotated" / "batches"
+    _require_file(batches_dir / "kannada_english")
+    _require_file(batches_dir / "hindi_english")
     loader = DatasetLoader()
 
     # Kannada-English analysis
@@ -169,6 +179,7 @@ def test_canonical_arithmetic_invariant_and_discrepancy_resolution(project_root)
 def test_batch_generator_deterministic_reproducibility(project_root):
     loader = DatasetLoader()
     kn_path = project_root / "data" / "interim" / "kannada_english_real_interim.jsonl"
+    _require_file(kn_path)
     records = loader.load_file(kn_path)[:500]  # Representative slice
 
     gen1 = AnnotationBatchGenerator(target_batch_size=200, random_seed=42)
@@ -187,6 +198,7 @@ def test_batch_generator_deterministic_reproducibility(project_root):
 def test_batch_generator_seed_variation_preserves_duplicate_clusters(project_root):
     loader = DatasetLoader()
     kn_path = project_root / "data" / "interim" / "kannada_english_real_interim.jsonl"
+    _require_file(kn_path)
     records = loader.load_file(kn_path)[:600]
 
     gen_seed1 = AnnotationBatchGenerator(target_batch_size=200, random_seed=42)

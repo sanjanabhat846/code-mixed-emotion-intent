@@ -43,9 +43,22 @@ def main() -> int:
                 }
             def convert_ids_to_tokens(self, ids):
                 return ["yaar", "bohot", "tension", "ho", "rahi", "hai", "please", "madad", "karo"][:len(ids)]
+        class DummyEncoder(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.embedding = torch.nn.Embedding(100, 64)
+                self.proj = torch.nn.Linear(64, 64)
+            def forward(self, input_ids=None, inputs_embeds=None, attention_mask=None):
+                x = inputs_embeds if inputs_embeds is not None else self.embedding(input_ids)
+                class Out:
+                    pass
+                out = Out()
+                out.last_hidden_state = torch.tanh(self.proj(x))
+                return out
         class DummyModel(torch.nn.Module):
             def __init__(self):
                 super().__init__()
+                self.encoder = DummyEncoder()
                 self.emotion_head = torch.nn.Linear(64, 6)
                 self.intent_head = torch.nn.Linear(64, 6)
         tokenizer = DummyTok()

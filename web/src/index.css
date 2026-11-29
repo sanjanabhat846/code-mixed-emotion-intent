@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  html.light {
+    --font-display: "Fraunces", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --bg-canvas: #f6f4ef;
+    --bg-sidebar: #fbfaf7;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f1eee7;
+    --bg-input: #f8f6f2;
+    --bg-popover: #ffffff;
+
+    --text-primary: #181614;
+    --text-secondary: #4a453e;
+    --text-muted: #6c655c;
+
+    --border-subtle: rgba(24, 22, 20, 0.1);
+    --border-strong: rgba(24, 22, 20, 0.18);
+
+    --accent-primary: #b45309;
+    --accent-primary-hover: #92400e;
+    --accent-primary-text: #ffffff;
+    --accent-soft: rgba(180, 83, 9, 0.1);
+    --accent-border: rgba(180, 83, 9, 0.32);
+
+    --shadow-card: 0 1px 3px rgba(24, 22, 20, 0.06), 0 8px 24px rgba(24, 22, 20, 0.04);
+    --shadow-popover: 0 12px 32px rgba(24, 22, 20, 0.14);
+    --ring-track: rgba(24, 22, 20, 0.1);
+  }
+
+  html.dark {
+    --bg-canvas: #0b0d12;
+    --bg-sidebar: #0e1118;
+    --bg-surface: #13161f;
+    --bg-elevated: #1a1e2a;
+    --bg-input: #0d1017;
+    --bg-popover: #1d2230;
+
+    --text-primary: #f5f2eb;
+    --text-secondary: #cbc4b8;
+    --text-muted: #9b9488;
+
+    --border-subtle: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+
+    --accent-primary: #f59e0b;
+    --accent-primary-hover: #fbbf24;
+    --accent-primary-text: #14110b;
+    --accent-soft: rgba(245, 158, 11, 0.14);
+    --accent-border: rgba(245, 158, 11, 0.38);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+    --shadow-popover: 0 18px 40px rgba(0, 0, 0, 0.6);
+    --ring-track: rgba(255, 255, 255, 0.09);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  html.dark body {
+    background-image:
+      radial-gradient(950px 460px at 18% -8%, rgba(245, 158, 11, 0.07), transparent 60%),
+      radial-gradient(850px 460px at 92% 4%, rgba(99, 102, 241, 0.06), transparent 58%);
+  }
+
+  html.light body {
+    background-image:
+      radial-gradient(950px 460px at 18% -8%, rgba(217, 119, 6, 0.06), transparent 60%),
+      radial-gradient(850px 460px at 92% 4%, rgba(79, 70, 229, 0.04), transparent 58%);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-input {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.surface-popover {
+  background-color: var(--bg-popover);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--border-subtle) 25%,
+    var(--border-strong) 50%,
+    var(--border-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

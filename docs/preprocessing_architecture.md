@@ -68,18 +68,19 @@ flowchart TD
 - **Decoupling Rule:** Script describes orthography; Language describes linguistic identity.
   $$\text{Token: 'chennagide'} \implies \text{Script: LATIN}, \quad \text{Language: KN}$$
 
-### Stage 8: Layered Token-Level Language Identification
+### Stage 8: Generalized 6-Layer Hybrid Token-Level Language Identification
 - **Module:** [`preprocessing/language_identifier.py`](../preprocessing/language_identifier.py)
-- **Layer 1: Native Script Heuristic:** Native Kannada Unicode $\to$ `KN` ($0.99$); Native Devanagari $\to$ `HI` ($0.99$).
-- **Layer 2: Special Token Rules:** Emojis $\to$ `EMOJI` ($1.0$); URLs, mentions, numbers, punctuation $\to$ `OTHER` ($1.0$).
-- **Layer 3: Grammatical Postposition Matching:** Kannada suffixes (`-ge`, `-alli`, `-inda`, `-ide`) and Hindi postpositions (`ka`, `ki`, `ke`, `ko`, `se`, `me`, `hai`).
-- **Layer 4: Curated Exact Lexicons:** High-coverage Romanized lexicons for Kannada, Hindi, and English.
-- **Layer 5: Context-Aware Homograph Disambiguation:** Checks $\pm 2$ neighboring tokens to resolve cross-lingual collisions (`to`, `is`, `in`, `me`, `us`, `so`, `kal`, `he`).
-- **Layer 6: Statistical Trigram Fallback:** Smoothed character language model calculating log-likelihoods over $(KN, HI, EN)$ with Laplace smoothing.
+- **Strict Decoupling Principle:** Orthographic Latin script never defaults unknown tokens to `EN`.
+- **Layer 1: Unicode Script Evidence:** Native Kannada Unicode $\to$ `KN`; Native Devanagari Unicode $\to$ `HI`; Emojis $\to$ `EMOJI`; URLs, handles, numerals, punctuation $\to$ `OTHER`.
+- **Layer 2: Statistical Character N-Gram ML & Phonotactics:** Character n-gram (`2–5`, `char_wb`) TF-IDF + balanced Logistic Regression over non-colliding Kannada/Hindi/English vocabulary combined with phonotactic scoring, elongation collapse (`niiicee` $\to$ `nice`, `maaaadbeku` $\to$ `madbeku`), and OOV n-gram coverage scaling.
+- **Layer 3: Morphological & Functional Postpositions:** Productive Kannada suffixes (`-ge`, `-alli`, `-inda`, `-beku`, `-illa`, `-agide`, `-tini`), Hindi inflections/postpositions (`ka`, `ki`, `ke`, `ko`, `hai`, `nahi`, `karo`, `-wala`), and English productive inflections (`-tion`, `-ment`, `-ing`, `-able`, `-ous`).
+- **Layer 4: Forward-Backward Contextual Sequence Smoothing:** Soft transition matrix over neighboring tokens combining isolated token log-posteriors with bidirectional sequence evidence (`ctx_weight=0.26`).
+- **Layer 5: Lexicon & Homograph Context Evidence:** Soft curated Romanized lexicon evidence plus $\pm 2$ context disambiguation from `ambiguous_words.yaml` for cross-lingual homographs (`to`, `is`, `in`, `me`, `the`, `kal`, `he`, `mane`, `matte`).
+- **Layer 6: Calibrated Confidence & Uncertainty Representation:** Temperature-scaled posterior distribution (`KN`, `HI`, `EN`), normalized Shannon entropy, `is_ambiguous`, and `requires_review`.
 
 ### Stage 9: Confidence Estimation & Review Triggering
-- **Confidence Formula:** Softmax probability margin from the best candidate.
-- **Review Trigger:** If $\text{confidence} < 0.65$ or token is marked `is_ambiguous = True`, the token flags `requires_review = True`, and the record receives `quality_flags: ["REQUIRES_MANUAL_LID_REVIEW"]`.
+- **Confidence Formula:** Calibrated top posterior probability alongside margin over runner-up and normalized Shannon entropy.
+- **Review Trigger:** If $\text{confidence} < 0.65$, margin $< 0.18$, normalized entropy is high, OOV character n-gram coverage is low (out-of-distribution tokens), or `is_ambiguous = True`, the token flags `requires_review = True`, and the record receives `quality_flags: ["REQUIRES_MANUAL_LID_REVIEW"]`.
 
 ### Stage 10: Optional Auxiliary Transliteration
 - **Module:** [`preprocessing/transliteration.py`](../preprocessing/transliteration.py)

@@ -23,6 +23,8 @@ def test_dravidian_codemix_ingestion(project_root):
     parser = DravidianCodeMixParser()
     validator = SchemaValidator()
     file_path = project_root / "data" / "raw" / "kannada_english" / "dravidian_codemix_kannada_sample.tsv"
+    if not file_path.exists():
+        pytest.skip(f"Local gitignored dataset not present: {file_path}")
 
     records = parser.parse_file(file_path)
     assert len(records) > 0
@@ -44,6 +46,8 @@ def test_sentimix_hindi_ingestion(project_root):
     parser = SentiMixParser()
     validator = SchemaValidator()
     file_path = project_root / "data" / "raw" / "hindi_english" / "semeval_2020_sentimix_hindi_sample.txt"
+    if not file_path.exists():
+        pytest.skip(f"Local gitignored dataset not present: {file_path}")
 
     records = parser.parse_conll_file(file_path)
     assert len(records) == 5
@@ -110,6 +114,10 @@ def test_license_validation():
 def test_raw_data_immutability(project_root, tmp_path):
     loader = DatasetLoader(base_data_dir=project_root / "data")
     existing_raw = project_root / "data" / "raw" / "kannada_english" / "dravidian_codemix_kannada_sample.tsv"
+    if not existing_raw.exists():
+        existing_raw = tmp_path / "data" / "raw" / "kannada_english" / "sample_raw.jsonl"
+        existing_raw.parent.mkdir(parents=True, exist_ok=True)
+        existing_raw.write_text('{"message_id": "raw_1", "original_text": "hello"}\n', encoding="utf-8")
 
     # Attempting to save to existing raw file must raise PermissionError
     dummy_records = [{"message_id": "test_dummy", "original_text": "dummy"}]

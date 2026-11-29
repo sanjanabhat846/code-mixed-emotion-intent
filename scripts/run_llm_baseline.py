@@ -101,7 +101,7 @@ def run_one(
         language_pair=language_pair,
     )
 
-    n = min(len(X_test), max_samples)
+    n = min(len(X_test), max_samples) if max_samples is not None else len(X_test)
     y_em_true  = np.asarray(y_em_test)[:n]
     y_int_true = y_int_test[:n]
 

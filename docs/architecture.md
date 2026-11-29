@@ -40,7 +40,7 @@ flowchart TD
         F --> G["EmojiHandler<br>(Boundary Isolation & Descriptions)"]
         G --> H["SpellingVariantHandler<br>(Romanized Indic Standardization)"]
         H --> I["CodeMixedTokenizer<br>(Offset Preservation)"]
-        I --> J["LanguageIdentifier<br>(Script + Trigram + Lexicon)"]
+        I --> J["LanguageIdentifier<br>(6-Layer Hybrid Generalized LID)"]
         J --> K["IndicTransliterationInterface<br>(Optional IndicXlit Auxiliary)"]
         K --> L[("data/interim/ &<br>data/processed/")]
     end

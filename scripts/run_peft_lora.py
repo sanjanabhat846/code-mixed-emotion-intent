@@ -34,7 +34,7 @@ def main() -> int:
         base_model_name="Qwen/Qwen2.5-0.5B-Instruct",
         output_dir=_ROOT / "multitask" / "checkpoints" / "peft_lora",
     )
-    res = trainer.train_or_mock(records, epochs=1, mock_mode=args.mock or True)
+    res = trainer.train_or_mock(records, epochs=1, mock_mode=args.mock)
     logger.info("PEFT LoRA training completed: %s", res)
     return 0
 

@@ -92,7 +92,10 @@ class MultiTaskPredictor:
         if self.preprocessor is not None:
             try:
                 res = self.preprocessor.process(text, language_pair=language_pair)
-                norm_text = res.get("normalized_text", text)
+                if isinstance(res, dict):
+                    norm_text = res.get("normalized_text") or text
+                else:
+                    norm_text = getattr(res, "normalized_text", None) or text
             except Exception:
                 norm_text = text
 

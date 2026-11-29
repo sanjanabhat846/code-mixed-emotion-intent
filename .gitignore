@@ -94,6 +94,10 @@ coverage.xml
 Thumbs.db
 Desktop.ini
 
+# Node / Frontend
+node_modules/
+web/dist/
+
 # DVC (Data Version Control)
 .dvc/cache
 .dvc/tmp

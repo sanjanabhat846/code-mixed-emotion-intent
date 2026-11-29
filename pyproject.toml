@@ -38,7 +38,7 @@ include = ["preprocessing*", "data_collection*", "data_validation*", "baselines*
 
 [tool.pytest.ini_options]
 minversion = "7.0"
-addopts = "-ra -q --import-mode=importlib"
+addopts = "-ra -q"
 testpaths = [
     "tests"
 ]

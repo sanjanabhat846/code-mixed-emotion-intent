@@ -203,7 +203,7 @@ Phase 3 introduces an end-to-end, production-grade text preprocessing and token-
 - **Emoji & Emoticon Isolation:** Handles single emojis, ZWJ sequences (`👨‍💻`, `🤦‍♂️`), variation selectors (`❤️`), flags, and ASCII emoticons (`:)`, `<3`) without token boundary disruption.
 - **Traceable Character Offsets:** Maintains exact start-inclusive, end-exclusive Unicode character offsets in both normalized and original text.
 - **Decoupled Script Detection:** Accurately separates orthographic script (`KANNADA`, `DEVANAGARI`, `LATIN`, `TAMIL`, `TELUGU`, `EMOJI`, `COMMON`) from linguistic language.
-- **Layered Token-Level Language Identification:** Identifies `KN`, `HI`, `EN`, `EMOJI`, and `OTHER` via script rules, grammatical postpositions, high-coverage lexicons, context disambiguation, and smoothed character n-gram models.
+- **Generalized 6-Layer Hybrid Token-Level Language Identification:** Identifies `KN`, `HI`, `EN`, `EMOJI`, and `OTHER` without defaulting unseen Latin tokens to `EN`. Combines Unicode script rules, TF-IDF character n-gram (`2–5`) logistic regression + phonotactics + elongation normalization, Kannada/Hindi/English morphology, Forward-Backward contextual sequence smoothing, soft lexicon evidence, and entropy-calibrated uncertainty/review flags. See [`reports/lid_generalization_evaluation.md`](reports/lid_generalization_evaluation.md) for held-out OOV and contextual benchmarks.
 - **Benchmark Evaluation:** Evaluated on 80,813 aligned SemEval-2020 Task 9 tokens, achieving **79.98% accuracy** and **0.8627 macro F1** (across valid classes) without neural training.
 
 ### Run Preprocessing Over Full 7,008-Record Corpus:
@@ -262,6 +262,31 @@ For complete technical specifications, see:
 
 ---
 
-## 8. License
+## 8. Mann Lens AI Dashboard & FastAPI Backend (`web/` + `api/`)
+
+An interactive, responsive dashboard (`web/`) backed by [`api/server.py`](api/server.py) for inspecting Indian code-mixed utterances across Generalized Token LID, 6 canonical Emotions, communicative Intent with `<50%` uncertainty gating, Integrated Gradients attribution, Code-Mixing Index (CMI), Compare Mode, spelling robustness probing, browser-only history (`localStorage`), Dark/Light themes, and English / हिंदी (`hi`) / ಕನ್ನಡ (`kn`) UI translations.
+
+> **Honest Inference Contract:** The backend enforces the canonical 6-emotion taxonomy (`anger`, `fear`, `joy`, `neutral`, `sadness`, `stress_frustration`) and never fabricates synthetic scores. When `multitask/checkpoints/best` is not present on disk, live Preprocessing, Generalized Token LID, and CMI metrics still execute while Emotion, Intent, and Integrated Gradients are explicitly reported as unavailable.
+
+```bash
+# 1. Start the FastAPI backend from repository root
+python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
+
+# 2. Start the frontend dev server
+cd web
+npm install
+npm run dev
+
+# 3. Run frontend and Python tests
+cd web && npm test && npm run build
+python -m pytest
+python scripts/evaluate_lid_generalization.py
+```
+
+See [`web/README.md`](web/README.md) for configuration, privacy details, and UI test coverage.
+
+---
+
+## 9. License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).

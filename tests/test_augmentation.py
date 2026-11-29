@@ -29,10 +29,13 @@ def test_lexicon_switch_augmenter():
 
 
 def test_synonym_augmenter():
+    from advanced.augmentation.synonym_replace import EMOTION_INTENT_SYNONYMS
+
     aug = SynonymAugmenter(prob=1.0, max_replacements=2)
     text = "I am very angry and sad today"
     res = aug.augment(text)
-    assert ("gussa" in res or "irritated" in res or "depressed" in res or "udas" in res)
+    expected_syns = EMOTION_INTENT_SYNONYMS["angry"] + EMOTION_INTENT_SYNONYMS["sad"]
+    assert any(s in res for s in expected_syns)
 
 
 def test_pipeline_test_isolation_guarantee():

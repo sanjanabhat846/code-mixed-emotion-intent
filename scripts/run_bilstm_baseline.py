@@ -92,6 +92,7 @@ def run_one(
             task=task,
             language_pair=language_pair,
             config_override=cfg_override,
+            device=device,
         )
         baseline.fit(X_train, y_train, X_val, y_val, seed=seed)
         y_pred = baseline.predict(X_test)

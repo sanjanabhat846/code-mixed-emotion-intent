@@ -35,6 +35,33 @@ def test_compact_muril_student_forward():
     assert out.lid_logits.shape == (2, 16, 5)
 
 
+def test_compact_muril_student_2d_and_hf_encoder(tmp_path):
+    student = CompactMuRILStudent(num_layers=2, hidden_size=64)
+    ids_2d = torch.randint(1, 50, (2, 10))
+    mask = torch.ones(2, 10, dtype=torch.long)
+    out_2d = student(ids_2d, mask)
+    assert out_2d.emotion_logits.shape == (2, 6)
+
+    class MockHFEncoder(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.emb = torch.nn.Embedding(100, 64)
+        def forward(self, input_ids, attention_mask):
+            class Out:
+                pass
+            o = Out()
+            o.last_hidden_state = self.emb(input_ids)
+            return o
+
+    student.encoder = MockHFEncoder()
+    student._is_hf_encoder = True
+    out_hf = student(ids_2d, mask)
+    assert out_hf.lid_logits.shape == (2, 10, 5)
+
+    saved_dir = student.save_pretrained(tmp_path / "student_ckpt")
+    assert (saved_dir / "student_state.pt").exists()
+
+
 def test_latency_benchmark():
     class MiniModel(torch.nn.Module):
         def forward(self, input_ids, attention_mask):

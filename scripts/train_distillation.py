@@ -55,7 +55,8 @@ def main() -> int:
         res = distiller.train_epoch(loader)
         logger.info("Distillation Epoch %d/%d — Loss: %.4f (KD: %.4f, Hard: %.4f)", ep, args.epochs, res["loss"], res["kd_loss"], res["hard_loss"])
 
-    logger.info("Distillation completed. Student checkpoint ready in %s", args.output_dir)
+    student.save_pretrained(_ROOT / args.output_dir)
+    logger.info("Distillation completed. Student checkpoint saved in %s", args.output_dir)
     return 0
 
 

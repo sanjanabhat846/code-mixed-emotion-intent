@@ -176,26 +176,61 @@ def main() -> int:
         # Prepare datasets
         # Try loading processed data first; if empty, use scaffold data
         processed_dir = _ROOT / "data" / "processed"
-        has_real_data = False
-        if processed_dir.exists():
-            jsonl_files = list(processed_dir.glob("*.jsonl"))
-            if len(jsonl_files) > 0:
-                has_real_data = True
 
-        if has_real_data:
-            logger.info("Loading real preprocessed datasets...")
-            # Use real data loaders
-            hi_train_ds = MultiTaskDataset.from_jsonl(processed_dir / "hindi_english_train.jsonl", tokenizer, "hindi_english")
-            hi_val_ds = MultiTaskDataset.from_jsonl(processed_dir / "hindi_english_val.jsonl", tokenizer, "hindi_english")
-            kn_train_ds = MultiTaskDataset.from_jsonl(processed_dir / "kannada_english_train.jsonl", tokenizer, "kannada_english")
-            kn_val_ds = MultiTaskDataset.from_jsonl(processed_dir / "kannada_english_val.jsonl", tokenizer, "kannada_english")
-        else:
-            logger.info("No files in data/processed; generating synthetic scaffold datasets...")
+        def _load_pair_splits(pair: str):
+            pre_train = processed_dir / f"{pair}_train.jsonl"
+            pre_val = processed_dir / f"{pair}_val.jsonl"
+            pre_test = processed_dir / f"{pair}_test.jsonl"
+            if pre_train.exists() and pre_val.exists():
+                tr = MultiTaskDataset.from_jsonl(pre_train, tokenizer, pair)
+                vl = MultiTaskDataset.from_jsonl(pre_val, tokenizer, pair)
+                te = MultiTaskDataset.from_jsonl(pre_test, tokenizer, pair) if pre_test.exists() else vl
+                return tr, vl, te, True
+
+            candidates = sorted(
+                list(processed_dir.glob(f"{pair}/*preprocessed*.jsonl"))
+                + list(processed_dir.glob(f"*{pair}*preprocessed*.jsonl"))
+            )
+            if not candidates:
+                return None, None, None, False
+
+            records = []
+            for p in candidates:
+                with p.open("r", encoding="utf-8") as pf:
+                    for line in pf:
+                        if line.strip():
+                            records.append(json.loads(line))
+            rng = np.random.default_rng(seed)
+            perm = rng.permutation(len(records))
+            n_tr = int(0.70 * len(records))
+            n_vl = int(0.15 * len(records))
+            tr_recs = [records[i] for i in perm[:n_tr]]
+            vl_recs = [records[i] for i in perm[n_tr:n_tr + n_vl]]
+            te_recs = [records[i] for i in perm[n_tr + n_vl:]]
+            if args.max_train:
+                tr_recs = tr_recs[:args.max_train]
+            return (
+                MultiTaskDataset.from_records(tr_recs, tokenizer, pair),
+                MultiTaskDataset.from_records(vl_recs, tokenizer, pair),
+                MultiTaskDataset.from_records(te_recs, tokenizer, pair),
+                True,
+            )
+
+        hi_train_ds, hi_val_ds, hi_test_ds, has_hi = _load_pair_splits("hindi_english")
+        kn_train_ds, kn_val_ds, kn_test_ds, has_kn = _load_pair_splits("kannada_english")
+        has_real_data = has_hi and has_kn
+
+        if not has_real_data:
+            logger.info("No complete processed data in data/processed; generating synthetic scaffold datasets...")
             n_samples = args.max_train or 300
             hi_train_ds = build_scaffold_dataset(tokenizer, "hindi_english", n_samples=n_samples, seed=seed)
             hi_val_ds = build_scaffold_dataset(tokenizer, "hindi_english", n_samples=max(50, n_samples // 5), seed=seed + 1)
+            hi_test_ds = build_scaffold_dataset(tokenizer, "hindi_english", n_samples=max(50, n_samples // 5), seed=seed + 2)
             kn_train_ds = build_scaffold_dataset(tokenizer, "kannada_english", n_samples=n_samples, seed=seed)
             kn_val_ds = build_scaffold_dataset(tokenizer, "kannada_english", n_samples=max(50, n_samples // 5), seed=seed + 1)
+            kn_test_ds = build_scaffold_dataset(tokenizer, "kannada_english", n_samples=max(50, n_samples // 5), seed=seed + 2)
+        else:
+            logger.info("Loaded real preprocessed datasets from %s", processed_dir)
 
         val_joint_ds = torch.utils.data.ConcatDataset([hi_val_ds, kn_val_ds])
         val_loader = DataLoader(val_joint_ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
@@ -229,8 +264,8 @@ def main() -> int:
             summary = trainer.train(joint_train_loader, val_loader, epochs=epochs, lr=learning_rate, save_best=True)
 
         # Final evaluation on separate test sets
-        hi_test_loader = DataLoader(hi_val_ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
-        kn_test_loader = DataLoader(kn_val_ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
+        hi_test_loader = DataLoader(hi_test_ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
+        kn_test_loader = DataLoader(kn_test_ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
 
         hi_eval = trainer.evaluate(hi_test_loader)
         kn_eval = trainer.evaluate(kn_test_loader)

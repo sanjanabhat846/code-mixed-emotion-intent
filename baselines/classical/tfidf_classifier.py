@@ -178,9 +178,9 @@ class TFIDFBaseline:
             # For LinearSVC, wrap in CalibratedClassifierCV first so OvR can call predict_proba
             if self.clf_name == "linear_svc":
                 calibrated = CalibratedClassifierCV(base_clf, cv=3)
-                return OneVsRestClassifier(calibrated, n_jobs=-1)
+                return OneVsRestClassifier(calibrated, n_jobs=1)
             else:
-                return OneVsRestClassifier(base_clf, n_jobs=-1)
+                return OneVsRestClassifier(base_clf, n_jobs=1)
         else:
             # Single-label intent: direct multiclass
             if self.clf_name == "linear_svc":

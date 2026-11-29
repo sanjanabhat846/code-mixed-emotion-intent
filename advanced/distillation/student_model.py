@@ -6,6 +6,7 @@ Compact 4-layer student model architecture preserving the 197k multilingual voca
 
 from __future__ import annotations
 
+from pathlib import Path
 import torch
 import torch.nn as nn
 try:
@@ -31,9 +32,12 @@ class CompactMuRILStudent(nn.Module):
         dropout: float = 0.1,
     ) -> None:
         super().__init__()
+        self.base_encoder_name = base_encoder_name
         self.num_layers = num_layers
         self.hidden_size = hidden_size
         self.max_seq_length = 128
+        self._is_hf_encoder = False
+        self.fallback_embedding: nn.Embedding | None = None
 
         # Configure 4-layer transformer
         try:
@@ -41,8 +45,10 @@ class CompactMuRILStudent(nn.Module):
             config.num_hidden_layers = num_layers
             self.encoder = AutoModel.from_config(config)
             self.tokenizer = AutoTokenizer.from_pretrained(base_encoder_name)
+            self._is_hf_encoder = True
         except Exception:
             # Fallback for offline / test dummy encoder
+            self.fallback_embedding = nn.Embedding(1000, hidden_size)
             self.encoder = nn.TransformerEncoder(
                 nn.TransformerEncoderLayer(d_model=hidden_size, nhead=8, batch_first=True),
                 num_layers=num_layers,
@@ -65,7 +71,7 @@ class CompactMuRILStudent(nn.Module):
                     self.encoder.encoder.layer[i].load_state_dict(
                         teacher_encoder.encoder.layer[i].state_dict()
                     )
-        except Exception as e:
+        except Exception:
             pass
 
     def forward(
@@ -73,12 +79,18 @@ class CompactMuRILStudent(nn.Module):
         input_ids: torch.Tensor,
         attention_mask: torch.Tensor,
     ) -> MultiTaskOutput:
-        if hasattr(self.encoder, "last_hidden_state"):
+        if self._is_hf_encoder and input_ids.dim() == 2:
             enc_out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
             seq_out = enc_out.last_hidden_state
         else:
-            # Fallback mock/embedding
-            seq_out = self.encoder(input_ids if input_ids.dim() == 3 else torch.randn(input_ids.shape[0], input_ids.shape[1], self.hidden_size, device=input_ids.device))
+            if input_ids.dim() == 3:
+                x = input_ids
+            else:
+                if self.fallback_embedding is None:
+                    self.fallback_embedding = nn.Embedding(1000, self.hidden_size).to(input_ids.device)
+                x = self.fallback_embedding(input_ids.clamp(0, self.fallback_embedding.num_embeddings - 1))
+            src_key_padding_mask = (attention_mask == 0) if attention_mask is not None else None
+            seq_out = self.encoder(x, src_key_padding_mask=src_key_padding_mask)
 
         pooled = seq_out[:, 0, :]
         return MultiTaskOutput(
@@ -88,3 +100,12 @@ class CompactMuRILStudent(nn.Module):
             pooled_output=pooled,
             sequence_output=seq_out,
         )
+
+    def save_pretrained(self, output_dir: str | Path) -> Path:
+        """Save student weights and tokenizer (if available) to output_dir."""
+        out = Path(output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        torch.save(self.state_dict(), out / "student_state.pt")
+        if self.tokenizer is not None:
+            self.tokenizer.save_pretrained(str(out))
+        return out

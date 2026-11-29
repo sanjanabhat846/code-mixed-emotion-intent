@@ -29,7 +29,8 @@ torchmetrics>=1.2.0
 # HuggingFace stack — Transformer fine-tuning (XLM-RoBERTa, mBERT)
 transformers>=4.40.0
 datasets>=2.19.0
-accelerate>=0.29.0
+accelerate>=1.1.0
+peft>=0.10.0
 sentencepiece>=0.2.0
 protobuf>=4.25.0
 

@@ -193,26 +193,40 @@ class TransformerBaseline:
         )
         ckpt_dir.mkdir(parents=True, exist_ok=True)
 
-        training_args = tf.TrainingArguments(
-            output_dir=str(ckpt_dir),
-            num_train_epochs=tcfg["epochs"],
-            per_device_train_batch_size=tcfg["batch_size"],
-            per_device_eval_batch_size=tcfg["eval_batch_size"],
-            learning_rate=tcfg["learning_rate"],
-            warmup_ratio=tcfg["warmup_ratio"],
-            weight_decay=tcfg["weight_decay"],
-            fp16=tcfg.get("fp16", False) and torch.cuda.is_available(),
-            evaluation_strategy="epoch",
-            save_strategy="epoch",
-            load_best_model_at_end=tcfg.get("load_best_model_at_end", True),
-            metric_for_best_model=tcfg.get("metric_for_best_model", "macro_f1"),
-            greater_is_better=True,
-            seed=seed,
-            logging_dir=str(ckpt_dir / "logs"),
-            logging_steps=50,
-            report_to="none",           # disable wandb/mlflow for baselines
-            use_cpu=(self.device == "cpu"),
-        )
+        import inspect
+        ta_params = inspect.signature(tf.TrainingArguments.__init__).parameters
+        ta_kwargs: dict[str, Any] = {
+            "output_dir": str(ckpt_dir),
+            "num_train_epochs": tcfg["epochs"],
+            "per_device_train_batch_size": tcfg["batch_size"],
+            "per_device_eval_batch_size": tcfg["eval_batch_size"],
+            "learning_rate": tcfg["learning_rate"],
+            "weight_decay": tcfg["weight_decay"],
+            "fp16": tcfg.get("fp16", False) and torch.cuda.is_available(),
+            "save_strategy": "epoch",
+            "load_best_model_at_end": tcfg.get("load_best_model_at_end", True),
+            "metric_for_best_model": tcfg.get("metric_for_best_model", "macro_f1"),
+            "greater_is_better": True,
+            "seed": seed,
+            "logging_steps": 50,
+            "report_to": "none",           # disable wandb/mlflow for baselines
+            "use_cpu": (self.device == "cpu"),
+        }
+        if "eval_strategy" in ta_params:
+            ta_kwargs["eval_strategy"] = "epoch"
+        elif "evaluation_strategy" in ta_params:
+            ta_kwargs["evaluation_strategy"] = "epoch"
+
+        warmup_ratio = tcfg.get("warmup_ratio", 0.0)
+        if "warmup_ratio" in ta_params:
+            ta_kwargs["warmup_ratio"] = warmup_ratio
+        elif "warmup_steps" in ta_params and warmup_ratio:
+            ta_kwargs["warmup_steps"] = warmup_ratio
+
+        if "logging_dir" in ta_params:
+            ta_kwargs["logging_dir"] = str(ckpt_dir / "logs")
+
+        training_args = tf.TrainingArguments(**ta_kwargs)
 
         compute_metrics = _make_compute_metrics(self.task, self.label_names)
 

@@ -74,12 +74,13 @@ class _BiLSTMModel:
         task: str,
         pretrained_weights: "np.ndarray | None" = None,
         freeze_embeddings: bool = False,
+        device: str | None = None,
     ) -> None:
         torch = _require_torch()
         import torch.nn as nn
 
         self.task = task
-        self.device = self._select_device()
+        self.device = torch.device(device) if device else self._select_device()
 
         class _Net(nn.Module):
             def __init__(self_):
@@ -170,13 +171,15 @@ class BiLSTMBaseline:
         task: str = "intent",
         language_pair: str = "kannada_english",
         config_override: dict | None = None,
+        device: str | None = None,
     ) -> None:
         self.task = task
         self.language_pair = language_pair
+        self.device = device
         cfg = _load_config()
         self.cfg = cfg["bilstm"]
         if config_override:
-            self.cfg.update(config_override)
+            self._deep_update(self.cfg, config_override)
 
         self.vocab: Vocabulary | None = None
         self._model: _BiLSTMModel | None = None
@@ -228,6 +231,7 @@ class BiLSTMBaseline:
             task=self.task,
             pretrained_weights=embed_weights,
             freeze_embeddings=self.cfg["embeddings"].get("freeze", False),
+            device=self.device,
         )
 
         # Encode data
@@ -378,6 +382,15 @@ class BiLSTMBaseline:
             y_tr = torch.tensor([self.label2idx[l] for l in y_train], dtype=torch.long)
             y_vl = torch.tensor([self.label2idx[l] for l in y_val],   dtype=torch.long)
         return y_tr, y_vl
+
+    @staticmethod
+    def _deep_update(d: dict, u: dict) -> dict:
+        for k, v in u.items():
+            if isinstance(v, dict) and isinstance(d.get(k), dict):
+                BiLSTMBaseline._deep_update(d[k], v)
+            else:
+                d[k] = v
+        return d
 
     def _evaluate_f1(self, X_enc, y_t) -> float:
         from sklearn.metrics import f1_score

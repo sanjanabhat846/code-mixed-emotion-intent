@@ -40,8 +40,11 @@ class IntegratedGradientsExplainer:
 
         # Obtain embedding layer
         embedding_layer = None
-        if hasattr(self.model, "encoder") and hasattr(self.model.encoder, "embeddings"):
-            embedding_layer = self.model.encoder.embeddings.word_embeddings
+        if hasattr(self.model, "encoder"):
+            if hasattr(self.model.encoder, "embeddings") and hasattr(self.model.encoder.embeddings, "word_embeddings"):
+                embedding_layer = self.model.encoder.embeddings.word_embeddings
+            elif hasattr(self.model.encoder, "embedding"):
+                embedding_layer = self.model.encoder.embedding
 
         if embedding_layer is None:
             # Fallback simple uniform distribution if model has custom embeddings
@@ -49,6 +52,18 @@ class IntegratedGradientsExplainer:
 
         inputs_embeds = embedding_layer(input_ids)
         baseline_embeds = torch.zeros_like(inputs_embeds)
+
+        # Determine target class from the actual input (not the zero baseline)
+        if target_idx is None:
+            with torch.no_grad():
+                actual_out = self.model.encoder(inputs_embeds=inputs_embeds, attention_mask=attention_mask)
+                actual_pooled = actual_out.last_hidden_state[:, 0, :]
+                actual_logits = (
+                    self.model.emotion_head(actual_pooled)
+                    if task == "emotion"
+                    else self.model.intent_head(actual_pooled)
+                )
+                target_idx = int(actual_logits.argmax(dim=-1)[0].item())
 
         # Scale inputs along linear path
         scaled_embeds = [
@@ -67,9 +82,6 @@ class IntegratedGradientsExplainer:
                 logits = self.model.emotion_head(pooled)
             else:
                 logits = self.model.intent_head(pooled)
-
-            if target_idx is None:
-                target_idx = int(logits.argmax(dim=-1)[0].item())
 
             score = logits[0, target_idx]
             self.model.zero_grad()

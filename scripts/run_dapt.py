@@ -35,10 +35,23 @@ def main() -> int:
     args = parser.parse_args()
 
     # Load raw text from processed or generate unlabelled text
-    cfg = _load_config()
-    scaffold_kn = _generate_scaffold("kannada_english", 50, 42, cfg)
-    scaffold_hi = _generate_scaffold("hindi_english", 50, 42, cfg)
-    all_texts = [r["normalized_text"] for r in (scaffold_kn + scaffold_hi)]
+    processed_dir = _ROOT / "data" / "processed"
+    all_texts: list[str] = []
+    for p in sorted(processed_dir.glob("*/*preprocessed*.jsonl")):
+        import json
+        with p.open("r", encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    rec = json.loads(line)
+                    txt = rec.get("normalized_text") or rec.get("original_text", "")
+                    if txt:
+                        all_texts.append(txt)
+
+    if not all_texts:
+        cfg = _load_config()
+        scaffold_kn = _generate_scaffold("kannada_english", 50, 42, cfg)
+        scaffold_hi = _generate_scaffold("hindi_english", 50, 42, cfg)
+        all_texts = [r["normalized_text"] for r in (scaffold_kn + scaffold_hi)]
 
     trainer = DomainAdaptiveTrainer(
         base_encoder="google/muril-base-cased",

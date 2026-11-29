@@ -192,7 +192,7 @@ class UncertaintyWeighting(nn.Module):
         weights: list[float] = []
         for i, loss in enumerate(losses):
             precision = torch.exp(-self.log_vars[i])
-            total = total + precision * loss + self.log_vars[i]
+            total = total + 0.5 * precision * loss + 0.5 * self.log_vars[i]
             weights.append(float(precision.item()))
         return total, weights
 
@@ -242,12 +242,20 @@ class WeightedMultiTaskLoss(nn.Module):
             mode="binary",
         )
 
-        # Intent: Focal loss (multiclass mode) with label smoothing via CE fallback
+        # Intent: Focal loss (multiclass mode) or weighted CrossEntropyLoss
         self.intent_loss_fn = FocalLoss(
             gamma=focal_gamma,
             mode="multiclass",
         )
-        self.intent_weight = intent_weight  # may be None
+        if intent_weight is not None:
+            self.register_buffer("intent_weight", intent_weight.float())
+            self.intent_ce_fn = nn.CrossEntropyLoss(
+                weight=self.intent_weight,
+                label_smoothing=label_smoothing_intent,
+            )
+        else:
+            self.intent_weight = None
+            self.intent_ce_fn = None
         self.label_smoothing_intent = label_smoothing_intent
 
         # LID: standard CE with class weights and ignore_index=-100
@@ -299,12 +307,8 @@ class WeightedMultiTaskLoss(nn.Module):
 
         # ── Intent loss ───────────────────────────────────────────────────────
         # Apply class weights if provided
-        if self.intent_weight is not None:
-            intent_ce = nn.CrossEntropyLoss(
-                weight=self.intent_weight.to(intent_logits.device),
-                label_smoothing=self.label_smoothing_intent,
-            )
-            l_int = intent_ce(intent_logits, intent_labels)
+        if self.intent_ce_fn is not None:
+            l_int = self.intent_ce_fn(intent_logits, intent_labels)
         else:
             l_int = self.intent_loss_fn(intent_logits, intent_labels)
 

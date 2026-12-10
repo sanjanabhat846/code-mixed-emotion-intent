@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { ThemeProvider } from "../context/ThemeContext";
 import { I18nProvider } from "../context/I18nContext";
 import App from "../App";
+import { perturbSpelling } from "../utils/spellingPerturb";
 
 function renderApp() {
   return render(
@@ -235,7 +236,50 @@ describe("Mann Lens Dashboard Integration", () => {
     expect(await screen.findByText(/No Saved Analyses Yet/i)).toBeInTheDocument();
   });
 
-  it("shows explicit unavailable state when neural checkpoint is absent rather than fabricating emotion scores", async () => {
+  it("renders classical baseline predictions with LOO Sensitivity attribution and honest tier notice", async () => {
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).includes("/health")) {
+        return {
+          ok: true,
+          json: async () => ({
+            status: "ok",
+            active_model_tier: "classical_baseline",
+            is_neural_model_loaded: false,
+            is_baseline_model_loaded: true,
+          }),
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          ...SAMPLE_LIVE_RESPONSE,
+          explainability: {
+            available: true,
+            method: "leave_one_out_sensitivity",
+            source: "classical_baseline",
+          },
+          model_info: {
+            ...SAMPLE_LIVE_RESPONSE.model_info,
+            active_model_tier: "classical_baseline",
+            is_neural_model_loaded: false,
+            is_baseline_model_loaded: true,
+            emotion_intent_model: "tfidf_logistic_regression (classical_baseline)",
+          },
+        }),
+      };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderApp();
+    fireEvent.click(screen.getAllByRole("button", { name: /Analyze Text/i })[0]);
+    fireEvent.click(await screen.findByRole("button", { name: /^Analyze$/i }));
+
+    expect(await screen.findByText(/Active Tier: Phase 4 TF-IDF/i)).toBeInTheDocument();
+    expect(screen.getByText(/LOO Sensitivity/i)).toBeInTheDocument();
+    expect(screen.getByText(/TFIDFBaseline \+ Emoji Affect Fusion/i)).toBeInTheDocument();
+  });
+
+  it("shows explicit unavailable state when neither neural nor baseline checkpoint is loaded", async () => {
     const fetchMock = vi.fn(async (url) => {
       if (String(url).includes("/health")) {
         return { ok: true, json: async () => ({ status: "ok", is_neural_model_loaded: false }) };
@@ -283,5 +327,84 @@ describe("Mann Lens Dashboard Integration", () => {
     expect(screen.getByRole("button", { name: /Retry/i })).toBeInTheDocument();
     expect(textarea.value).toBe("keep this text safe");
     expect(screen.queryByText(/Token-Level Language Identification/i)).not.toBeInTheDocument();
+  });
+
+  it("asks user for target translation language and converts code-mixed sentence into EN, HI, or KN", async () => {
+    const fetchMock = vi.fn(async (url, opts) => {
+      if (String(url).includes("/health")) {
+        return { ok: true, json: async () => ({ status: "ok" }) };
+      }
+      if (String(url).includes("/translate")) {
+        const body = JSON.parse(opts.body);
+        const target = body.target_language;
+        const map = {
+          en: {
+            target_language: "en",
+            target_language_name: "English",
+            translated_text: "I will go there but I am watching",
+            method: "lid_bilingual_translator",
+            word_mappings: [{ source: "nanu", lang: "KN", pivot_en: "I" }],
+          },
+          hi: {
+            target_language: "hi",
+            target_language_name: "Hindi",
+            translated_text: "मैं वहाँ जाऊँगा लेकिन मैं देख रहा हूँ",
+            method: "lid_bilingual_translator",
+            word_mappings: [{ source: "nanu", lang: "KN", pivot_en: "I" }],
+          },
+          kn: {
+            target_language: "kn",
+            target_language_name: "Kannada",
+            translated_text: "ನಾನು ಅಲ್ಲಿಗೆ ಹೋಗುತ್ತೇನೆ ಆದರೆ ನಾನು ನೋಡುತ್ತಿದ್ದೇನೆ",
+            method: "lid_bilingual_translator",
+            word_mappings: [{ source: "nanu", lang: "KN", pivot_en: "I" }],
+          },
+        };
+        return { ok: true, json: async () => map[target] };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          ...SAMPLE_LIVE_RESPONSE,
+          original_text: "nanu alli hogtini but mai dekhta huu",
+          translation: {
+            target_language: "hi",
+            target_language_name: "Hindi",
+            translated_text: "मैं वहाँ जाऊँगा लेकिन मैं देख रहा हूँ",
+            method: "lid_bilingual_translator",
+            word_mappings: [{ source: "nanu", lang: "KN", pivot_en: "I" }],
+          },
+        }),
+      };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderApp();
+    fireEvent.click(screen.getAllByRole("button", { name: /Analyze Text/i })[0]);
+    const textarea = await screen.findByLabelText(/Utterance Input/i);
+    fireEvent.change(textarea, { target: { value: "nanu alli hogtini but mai dekhta huu" } });
+
+    const translateSelect = screen.getByLabelText(/Which language do you want to translate this sentence into/i);
+    fireEvent.change(translateSelect, { target: { value: "hi" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Analyze$/i }));
+
+    expect(
+      await screen.findByText(/मैं वहाँ जाऊँगा लेकिन मैं देख रहा हूँ/)
+    ).toBeInTheDocument();
+
+    // Switch target to Kannada via the 1-click button on the TranslationCard
+    fireEvent.click(screen.getByRole("button", { name: /ಕನ್ನಡ \(Kannada\)/i }));
+    expect(
+      await screen.findByText(/ನಾನು ಅಲ್ಲಿಗೆ ಹೋಗುತ್ತೇನೆ ಆದರೆ ನಾನು ನೋಡುತ್ತಿದ್ದೇನೆ/)
+    ).toBeInTheDocument();
+  });
+
+  it("perturbs Romanized spelling visibly across noise levels including 30%", () => {
+    const sample = "nanu matte hogtini so lets see";
+    for (const lvl of [10, 30, 60, 90]) {
+      const out = perturbSpelling(sample, lvl);
+      expect(out).not.toBe(sample);
+    }
+    expect(perturbSpelling(sample, 0)).toBe(sample);
   });
 });

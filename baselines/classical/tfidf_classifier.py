@@ -197,12 +197,14 @@ class TFIDFBaseline:
                 C=params.get("C", 1.0),
                 max_iter=params.get("max_iter", 1000),
                 solver=params.get("solver", "lbfgs"),
+                class_weight=params.get("class_weight", None),
             )
         else:  # linear_svc
             params = clf_cfgs.get("linear_svc", {})
             return LinearSVC(
                 C=params.get("C", 1.0),
                 max_iter=params.get("max_iter", 2000),
+                class_weight=params.get("class_weight", None),
             )
 
     @staticmethod

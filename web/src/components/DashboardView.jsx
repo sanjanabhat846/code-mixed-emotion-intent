@@ -13,11 +13,12 @@ export function DashboardView({
   const [quickText, setQuickText] = useState("");
   const [quickPair, setQuickPair] = useState("auto");
   const [quickScript, setQuickScript] = useState("roman");
+  const [quickTranslateTo, setQuickTranslateTo] = useState("none");
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!quickText.trim()) return;
-    onLaunchAnalyze(quickText, quickPair, quickScript);
+    onLaunchAnalyze(quickText, quickPair, quickScript, quickTranslateTo);
   };
 
   return (
@@ -81,6 +82,18 @@ export function DashboardView({
               >
                 <option value="roman">{t("common.romanScript")}</option>
                 <option value="native">{t("common.nativeScript")}</option>
+              </select>
+
+              <select
+                aria-label={t("translation.askPrompt")}
+                value={quickTranslateTo}
+                onChange={(e) => setQuickTranslateTo(e.target.value)}
+                className="rounded-xl surface-elevated px-3 py-2 text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+              >
+                <option value="none">{t("translation.selectPlaceholder")}</option>
+                <option value="en">{t("translation.langEn")}</option>
+                <option value="hi">{t("translation.langHi")}</option>
+                <option value="kn">{t("translation.langKn")}</option>
               </select>
 
               <button

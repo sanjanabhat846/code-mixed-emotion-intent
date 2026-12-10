@@ -8,6 +8,7 @@ export function EmotionCard({
   emotions,
   primaryEmotion,
   secondaryEmotion,
+  modelInfo,
 }) {
   const { theme } = useTheme();
   const { t } = useI18n();
@@ -18,6 +19,7 @@ export function EmotionCard({
     : EMOTION_KEYS;
 
   const pMeta = primaryEmotion ? EMOTION_META[primaryEmotion] : null;
+  const isBaseline = modelInfo?.active_model_tier === "classical_baseline";
 
   return (
     <section
@@ -34,7 +36,7 @@ export function EmotionCard({
               {t("results.emotionTitle")}
             </h3>
             <p className="text-xs text-[var(--text-muted)]">
-              {t("results.emotionDesc")}
+              {isBaseline ? t("results.emotionDescBaseline") : t("results.emotionDesc")}
             </p>
           </div>
 

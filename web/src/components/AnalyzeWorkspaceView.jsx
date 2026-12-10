@@ -4,6 +4,7 @@ import { MAX_INPUT_CHARS } from "../config";
 import { GALLERY_EXAMPLES } from "../constants/metadata";
 import { useI18n } from "../context/I18nContext";
 import { TokenStrip } from "./TokenStrip";
+import { TranslationCard } from "./TranslationCard";
 import { EmotionCard } from "./EmotionCard";
 import { IntentCard } from "./IntentCard";
 import { WhyResultCard } from "./WhyResultCard";
@@ -18,6 +19,11 @@ export function AnalyzeWorkspaceView({
   onLanguagePairChange,
   scriptMode,
   onScriptModeChange,
+  translateTo = "none",
+  onTranslateToChange,
+  onTranslateTarget,
+  translating = false,
+  translateError = null,
   onAnalyze,
   result,
   isLoading,
@@ -66,6 +72,18 @@ export function AnalyzeWorkspaceView({
               <option value="auto">{t("common.auto")}</option>
               <option value="kannada_english">{t("common.kannadaEnglish")}</option>
               <option value="hindi_english">{t("common.hindiEnglish")}</option>
+            </select>
+
+            <select
+              aria-label={t("translation.askPrompt")}
+              value={translateTo}
+              onChange={(e) => onTranslateToChange?.(e.target.value)}
+              className="rounded-xl surface-elevated px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] cursor-pointer"
+            >
+              <option value="none">{t("translation.selectPlaceholder")}</option>
+              <option value="en">{t("translation.langEn")}</option>
+              <option value="hi">{t("translation.langHi")}</option>
+              <option value="kn">{t("translation.langKn")}</option>
             </select>
 
             <div
@@ -222,14 +240,30 @@ export function AnalyzeWorkspaceView({
       ) : (
         result && (
           <div className="space-y-5">
-            {!result.model_info?.is_neural_model_loaded && (
+            {result.model_info?.active_model_tier === "classical_baseline" && (
               <div className="rounded-2xl surface-elevated px-4 py-3 flex items-start gap-3 text-xs text-[var(--text-secondary)]">
                 <Info className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <span>{t("workspace.noCheckpointNotice")}</span>
+                <span>{t("workspace.baselineNotice")}</span>
               </div>
             )}
 
+            {!result.model_info?.is_neural_model_loaded &&
+              !result.model_info?.is_baseline_model_loaded && (
+                <div className="rounded-2xl surface-elevated px-4 py-3 flex items-start gap-3 text-xs text-[var(--text-secondary)]">
+                  <Info className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <span>{t("workspace.noCheckpointNotice")}</span>
+                </div>
+              )}
+
             <TokenStrip tokens={result.tokens} scriptMode={scriptMode} />
+
+            <TranslationCard
+              translation={result.translation}
+              selectedTarget={translateTo}
+              onSelectTarget={onTranslateTarget}
+              translating={translating}
+              translateError={translateError}
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <div className="lg:col-span-2">
@@ -237,6 +271,7 @@ export function AnalyzeWorkspaceView({
                   emotions={result.emotions}
                   primaryEmotion={result.primary_emotion}
                   secondaryEmotion={result.secondary_emotion}
+                  modelInfo={result.model_info}
                 />
               </div>
               <div>

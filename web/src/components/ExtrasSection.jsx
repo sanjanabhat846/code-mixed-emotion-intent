@@ -227,9 +227,15 @@ export function ExtrasSection({ baseText, baseResult, languagePair = "auto" }) {
                 <span className="text-[var(--text-muted)]">
                   {t("robustness.neuralDelta")}
                 </span>
-                <span className="text-[11px] text-[var(--text-secondary)]">
-                  {perturbedResult?.emotions
-                    ? `${(EMOTION_META[perturbedResult.primary_emotion] || {}).label || perturbedResult.primary_emotion}`
+                <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+                  {perturbing
+                    ? "…"
+                    : perturbedResult?.emotions
+                    ? `${(EMOTION_META[perturbedResult.primary_emotion] || {}).label || perturbedResult.primary_emotion}${
+                        perturbedResult?.intent?.label
+                          ? ` · ${(INTENT_META[perturbedResult.intent.label] || {}).label || perturbedResult.intent.label}`
+                          : ""
+                      }`
                     : t("robustness.neuralUnavailableShort")}
                 </span>
               </div>

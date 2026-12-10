@@ -15,6 +15,8 @@ export function WhyResultCard({
   const [activeIdx, setActiveIdx] = useState(null);
 
   const isAvailable = Boolean(explainability?.available);
+  const isBaselineAttribution =
+    explainability?.method === "leave_one_out_sensitivity";
   const emMeta = EMOTION_META[primaryEmotion] || EMOTION_META.stress_frustration;
   const maxImp = Math.max(0.01, ...tokens.map((tok) => tok.importance || 0));
 
@@ -33,7 +35,9 @@ export function WhyResultCard({
           </h3>
           <p className="text-xs text-[var(--text-muted)]">
             {isAvailable
-              ? t("results.whyDescActual")
+              ? isBaselineAttribution
+                ? explainability?.note || t("results.whyDescBaseline")
+                : t("results.whyDescActual")
               : t("results.whyDescUnavailable")}
           </p>
         </div>
@@ -45,7 +49,11 @@ export function WhyResultCard({
               : "surface-elevated text-[var(--text-muted)] border-[var(--border-subtle)]"
           }`}
         >
-          {isAvailable ? "Integrated Gradients" : t("common.unavailable")}
+          {isAvailable
+            ? isBaselineAttribution
+              ? "LOO Sensitivity"
+              : "Integrated Gradients"
+            : t("common.unavailable")}
         </span>
       </div>
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { MAX_INPUT_CHARS } from "./config";
 import { GALLERY_EXAMPLES } from "./constants/metadata";
 import { useI18n } from "./context/I18nContext";
-import { analyzeUtterance, checkBackendHealth } from "./utils/analyzeClient";
+import { analyzeUtterance, checkBackendHealth, translateUtterance } from "./utils/analyzeClient";
 import {
   clearAllHistory,
   deleteHistorySession,
@@ -27,10 +27,13 @@ export default function App() {
   const [text, setText] = useState(GALLERY_EXAMPLES[0].text);
   const [languagePair, setLanguagePair] = useState("auto");
   const [scriptMode, setScriptMode] = useState("roman");
+  const [translateTo, setTranslateTo] = useState("none");
 
   const [result, setResult] = useState(null);
   const [latencyMs, setLatencyMs] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState(null);
   const [error, setError] = useState(null);
   const [validationError, setValidationError] = useState(null);
   const [backendHealth, setBackendHealth] = useState({ online: false });
@@ -48,10 +51,11 @@ export default function App() {
   }, [refreshHealth]);
 
   const runAnalysis = useCallback(
-    async (inputText, pairOverride, scriptOverride) => {
+    async (inputText, pairOverride, scriptOverride, translateOverride) => {
       const targetText = inputText ?? text;
       const targetPair = pairOverride ?? languagePair;
       const targetScript = scriptOverride ?? scriptMode;
+      const targetTrans = translateOverride ?? translateTo;
 
       if (!targetText.trim()) {
         setValidationError(t("workspace.validationEmpty"));
@@ -64,9 +68,10 @@ export default function App() {
 
       setValidationError(null);
       setError(null);
+      setTranslateError(null);
       setIsLoading(true);
 
-      const resp = await analyzeUtterance(targetText, targetPair);
+      const resp = await analyzeUtterance(targetText, targetPair, targetTrans);
       if (resp.ok) {
         setResult(resp.data);
         setLatencyMs(resp.latencyMs);
@@ -89,15 +94,42 @@ export default function App() {
       }
       setIsLoading(false);
     },
-    [text, languagePair, scriptMode, t]
+    [text, languagePair, scriptMode, translateTo, t]
   );
 
-  const handleLaunchFromDashboard = (nextText, nextPair, nextScript) => {
+  const handleTranslateTarget = useCallback(
+    async (nextTarget) => {
+      setTranslateTo(nextTarget);
+      setTranslateError(null);
+      const sourceText = (result?.original_text || text || "").trim();
+      if (!sourceText || nextTarget === "none") return;
+
+      setTranslating(true);
+      const resp = await translateUtterance(sourceText, nextTarget);
+      if (resp.ok) {
+        setResult((prev) =>
+          prev
+            ? {
+                ...prev,
+                translation: resp.data,
+              }
+            : prev
+        );
+      } else {
+        setTranslateError(resp.error);
+      }
+      setTranslating(false);
+    },
+    [result, text]
+  );
+
+  const handleLaunchFromDashboard = (nextText, nextPair, nextScript, nextTranslate = "none") => {
     setText(nextText);
     setLanguagePair(nextPair);
     setScriptMode(nextScript);
+    setTranslateTo(nextTranslate);
     setActivePage("analyze");
-    runAnalysis(nextText, nextPair, nextScript);
+    runAnalysis(nextText, nextPair, nextScript, nextTranslate);
   };
 
   const handleSelectExample = (exText, exPair) => {
@@ -111,8 +143,10 @@ export default function App() {
     setText(session.text);
     setLanguagePair(session.languagePair || "auto");
     setScriptMode(session.scriptMode || "roman");
+    setTranslateTo(session.result?.translation?.target_language || "none");
     setResult(session.result);
     setError(null);
+    setTranslateError(null);
     setValidationError(null);
     setActivePage("analyze");
   };
@@ -166,7 +200,12 @@ export default function App() {
               onLanguagePairChange={setLanguagePair}
               scriptMode={scriptMode}
               onScriptModeChange={setScriptMode}
-              onAnalyze={(val, pairOv) => runAnalysis(val, pairOv, scriptMode)}
+              translateTo={translateTo}
+              onTranslateToChange={setTranslateTo}
+              onTranslateTarget={handleTranslateTarget}
+              translating={translating}
+              translateError={translateError}
+              onAnalyze={(val, pairOv) => runAnalysis(val, pairOv, scriptMode, translateTo)}
               result={result}
               isLoading={isLoading}
               error={error}

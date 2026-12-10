@@ -86,6 +86,8 @@ export const TRANSLATIONS = {
         "Could not reach the /analyze API. Your input is preserved — start the FastAPI server or check your API URL in Settings, then retry.",
       noCheckpointNotice:
         "Generalized Token LID & Code-Mixing metrics are live. Neural Emotion, Intent, and Integrated Gradients outputs require a trained checkpoint at multitask/checkpoints/best.",
+      baselineNotice:
+        "Active Tier: Phase 4 TF-IDF + Logistic Regression Baseline & Leave-One-Out Attribution alongside live Generalized LID. Train MultiTaskModel at multitask/checkpoints/best to upgrade to MuRIL + Integrated Gradients.",
     },
     results: {
       tokenStripTitle: "Token-Level Language Identification",
@@ -98,6 +100,7 @@ export const TRANSLATIONS = {
       classProbs: "Class Probabilities",
       emotionTitle: "Emotion Analysis (6 Canonical Classes)",
       emotionDesc: "Multi-label probabilities from the MuRIL multi-task emotion head.",
+      emotionDescBaseline: "Multi-label probabilities from TFIDFBaseline + Emoji Affect Fusion.",
       emotionUnavailable:
         "Emotion predictions are unavailable because no trained MultiTaskModel checkpoint is loaded on the server. No synthetic scores are shown.",
       primary: "Primary",
@@ -113,6 +116,8 @@ export const TRANSLATIONS = {
       whyTitle: "Why This Result (Explainability)",
       whyDescActual:
         "Token attributions computed via Integrated Gradients on the loaded MultiTaskModel.",
+      whyDescBaseline:
+        "Token attributions measured via live Leave-One-Token-Out probability sensitivity on the active TFIDFBaseline classifier.",
       whyDescUnavailable:
         "Integrated Gradients attribution requires a loaded MultiTaskModel checkpoint. Word shading is disabled rather than simulated.",
       attributionWeight: "IG Attribution",
@@ -143,7 +148,7 @@ export const TRANSLATIONS = {
       perturbedPreview: "Perturbed Input Sent to /analyze",
       lidStability: "LID Agreement vs Clean",
       cmiDelta: "CMI Change",
-      neuralDelta: "Neural Prediction Status",
+      neuralDelta: "Perturbed Emotion & Intent",
       neuralUnavailableShort: "Neural heads unavailable (LID & CMI measured live)",
     },
     history: {
@@ -197,6 +202,22 @@ export const TRANSLATIONS = {
         "Outputs are probabilistic, not clinical. Do not use for mental-health diagnosis or hiring.",
       privacy: "No personal input text is stored or logged on the server.",
       latency: "Latency",
+    },
+    translation: {
+      title: "Full-Sentence Single-Language Translation",
+      askPrompt: "Which language do you want to translate this sentence into?",
+      selectPlaceholder: "Translate to: Keep Original",
+      langEn: "Translate completely to English",
+      langHi: "Translate completely to Hindi (हिंदी)",
+      langKn: "Translate completely to Kannada (ಕನ್ನಡ)",
+      translating: "Translating entire sentence cleanly…",
+      chooseHint:
+        "Select English, Hindi, or Kannada above to convert this code-mixed sentence completely into one language.",
+      methodOnline: "LID-Guided Pivot + Online Translator",
+      methodOffline: "LID-Guided Bilingual Phrase Translator",
+      wordBreakdown: "Detected word mappings",
+      copy: "Copy",
+      copied: "Copied",
     },
   },
 
@@ -281,6 +302,8 @@ export const TRANSLATIONS = {
         "/analyze API से संपर्क नहीं हो सका। आपका इनपुट सुरक्षित है — FastAPI सर्वर चालू करें या सेटिंग्स में API URL जांचें और पुनः प्रयास करें।",
       noCheckpointNotice:
         "सामान्यीकृत टोकन LID और कोड-मिक्सिंग आँकड़े सक्रिय हैं। न्यूरल भावना, उद्देश्य और Integrated Gradients के लिए multitask/checkpoints/best पर प्रशिक्षित चेकपॉइंट आवश्यक है।",
+      baselineNotice:
+        "सक्रिय मॉडल: Phase 4 TF-IDF + Logistic Regression बेसलाइन और Leave-One-Out योगदान (लाइव सामान्यीकृत LID के साथ)। MuRIL + Integrated Gradients के लिए multitask/checkpoints/best प्रशिक्षित करें।",
     },
     results: {
       tokenStripTitle: "टोकन-स्तरीय भाषा पहचान",
@@ -293,6 +316,7 @@ export const TRANSLATIONS = {
       classProbs: "वर्ग प्रायिकताएं",
       emotionTitle: "भावना विश्लेषण (6 मानक वर्ग)",
       emotionDesc: "MuRIL मल्टी-टास्क भावना हेड से बहु-लेबल प्रायिकताएं।",
+      emotionDescBaseline: "TFIDFBaseline + इमोजी भाव संलयन से बहु-लेबल प्रायिकताएं।",
       emotionUnavailable:
         "सर्वर पर प्रशिक्षित MultiTaskModel चेकपॉइंट लोड न होने के कारण भावना अनुमान अनुपलब्ध हैं। कोई नकली स्कोर नहीं दिखाया गया है।",
       primary: "प्रमुख",
@@ -308,6 +332,8 @@ export const TRANSLATIONS = {
       whyTitle: "यह परिणाम क्यों (व्याख्यात्मकता)",
       whyDescActual:
         "लोड किए गए MultiTaskModel पर Integrated Gradients द्वारा टोकन महत्व की गणना।",
+      whyDescBaseline:
+        "सक्रिय TFIDFBaseline मॉडल पर Leave-One-Token-Out संवेदनशीलता द्वारा टोकन महत्व की गणना।",
       whyDescUnavailable:
         "Integrated Gradients व्याख्या के लिए MultiTaskModel चेकपॉइंट आवश्यक है। नकली हाइलाइटिंग बंद है।",
       attributionWeight: "IG योगदान",
@@ -338,7 +364,7 @@ export const TRANSLATIONS = {
       perturbedPreview: "/analyze को भेजा गया परिवर्तित टेक्स्ट",
       lidStability: "मूल के मुकाबले LID समानता",
       cmiDelta: "CMI परिवर्तन",
-      neuralDelta: "न्यूरल अनुमान स्थिति",
+      neuralDelta: "परिवर्तित भावना और उद्देश्य",
       neuralUnavailableShort: "न्यूरल हेड अनुपलब्ध (LID और CMI लाइव मापे गए)",
     },
     history: {
@@ -391,6 +417,22 @@ export const TRANSLATIONS = {
         "परिणाम संभाव्य हैं, चिकित्सीय नहीं। मानसिक-स्वास्थ्य निदान या भर्ती के लिए उपयोग न करें।",
       privacy: "सर्वर पर कोई व्यक्तिगत टेक्स्ट सहेजा या लॉग नहीं किया जाता।",
       latency: "विलंबता",
+    },
+    translation: {
+      title: "पूर्ण वाक्य एकल-भाषा अनुवाद",
+      askPrompt: "आप इस वाक्य का अनुवाद किस भाषा में करना चाहते हैं?",
+      selectPlaceholder: "अनुवाद भाषा: मूल रखें",
+      langEn: "पूरी तरह अंग्रेज़ी (English) में अनुवाद करें",
+      langHi: "पूरी तरह हिंदी में अनुवाद करें",
+      langKn: "पूरी तरह कन्नड़ (ಕನ್ನಡ) में अनुवाद करें",
+      translating: "पूरे वाक्य का अनुवाद किया जा रहा है…",
+      chooseHint:
+        "इस कोड-मिक्स्ड वाक्य को पूरी तरह एक भाषा में बदलने के लिए ऊपर English, हिंदी या ಕನ್ನಡ चुनें।",
+      methodOnline: "LID-आधारित पिवट + ऑनलाइन अनुवादक",
+      methodOffline: "LID-आधारित द्विभाषी वाक्यांश अनुवादक",
+      wordBreakdown: "पहचाने गए शब्द मैपिंग",
+      copy: "कॉपी करें",
+      copied: "कॉपी हुआ",
     },
   },
 
@@ -475,6 +517,8 @@ export const TRANSLATIONS = {
         "/analyze API ಅನ್ನು ತಲುಪಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಪಠ್ಯ ಸುರಕ್ಷಿತವಾಗಿದೆ — FastAPI ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ API URL ಪರಿಶೀಲಿಸಿ.",
       noCheckpointNotice:
         "ಸಾಮಾನ್ಯೀಕೃತ ಟೋಕನ್ LID ಮತ್ತು ಕೋಡ್-ಮಿಕ್ಸಿಂಗ್ ಮೆಟ್ರಿಕ್‌ಗಳು ಸಕ್ರಿಯವಾಗಿವೆ. ಭಾವನೆ, ಉದ್ದೇಶ ಮತ್ತು Integrated Gradients ಗಾಗಿ multitask/checkpoints/best ನಲ್ಲಿ ತರಬೇತಿ ಪಡೆದ ಚೆಕ್‌ಪಾಯಿಂಟ್ ಅಗತ್ಯವಿದೆ.",
+      baselineNotice:
+        "ಸಕ್ರಿಯ ಮಾದರಿ: Phase 4 TF-IDF + Logistic Regression ಬೇಸ್‌ಲೈನ್ ಮತ್ತು Leave-One-Out ವಿವರಣೆ (ನೇರ ಸಾಮಾನ್ಯೀಕೃತ LID ಜೊತೆ). MuRIL + Integrated Gradients ಗಾಗಿ multitask/checkpoints/best ತರಬೇತಿ ನೀಡಿ.",
     },
     results: {
       tokenStripTitle: "ಟೋಕನ್ ಮಟ್ಟದ ಭಾಷಾ ಗುರುತಿಸುವಿಕೆ",
@@ -487,6 +531,7 @@ export const TRANSLATIONS = {
       classProbs: "ವರ್ಗ ಸಂಭವನೀಯತೆಗಳು",
       emotionTitle: "ಭಾವನೆ ವಿಶ್ಲೇಷಣೆ (6 ಪ್ರಮಾಣಿತ ವರ್ಗಗಳು)",
       emotionDesc: "MuRIL ಬಹು-ಕಾರ್ಯ ಭಾವನೆ ಹೆಡ್‌ನಿಂದ ಬಹು-ಲೇಬಲ್ ಸಂಭವನೀಯತೆಗಳು.",
+      emotionDescBaseline: "TFIDFBaseline + ಎಮೋಜಿ ಭಾವ ಸಂಯೋಜನೆಯಿಂದ ಬಹು-ಲೇಬಲ್ ಸಂಭವನೀಯತೆಗಳು.",
       emotionUnavailable:
         "ಸರ್ವರ್‌ನಲ್ಲಿ ತರಬೇತಿ ಪಡೆದ MultiTaskModel ಚೆಕ್‌ಪಾಯಿಂಟ್ ಲೋಡ್ ಆಗದ ಕಾರಣ ಭಾವನೆ ಮುನ್ಸೂಚನೆಗಳು ಲಭ್ಯವಿಲ್ಲ. ಕೃತಕ ಅಂಕಗಳನ್ನು ತೋರಿಸಲಾಗಿಲ್ಲ.",
       primary: "ಪ್ರಮುಖ",
@@ -502,6 +547,8 @@ export const TRANSLATIONS = {
       whyTitle: "ಈ ಫಲಿತಾಂಶ ಏಕೆ (ವಿವರಣೆ)",
       whyDescActual:
         "ಲೋಡ್ ಆದ MultiTaskModel ಮೇಲೆ Integrated Gradients ಮೂಲಕ ಟೋಕನ್ ಪ್ರಾಮುಖ್ಯತೆ ಲೆಕ್ಕಾಚಾರ.",
+      whyDescBaseline:
+        "ಸಕ್ರಿಯ TFIDFBaseline ಮಾದರಿಯ ಮೇಲೆ Leave-One-Token-Out ಸಂವೇದನಾಶೀಲತೆಯಿಂದ ಟೋಕನ್ ಪ್ರಾಮುಖ್ಯತೆ ಲೆಕ್ಕಾಚಾರ.",
       whyDescUnavailable:
         "Integrated Gradients ವಿವರಣೆಗೆ MultiTaskModel ಚೆಕ್‌ಪಾಯಿಂಟ್ ಅಗತ್ಯವಿದೆ. ಕೃತಕ ಷೇಡಿಂಗ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
       attributionWeight: "IG ಕೊಡುಗೆ",
@@ -532,7 +579,7 @@ export const TRANSLATIONS = {
       perturbedPreview: "/analyze ಗೆ ಕಳುಹಿಸಲಾದ ಬದಲಾದ ಪಠ್ಯ",
       lidStability: "ಮೂಲದೊಂದಿಗೆ LID ಹೋಲಿಕೆ",
       cmiDelta: "CMI ಬದಲಾವಣೆ",
-      neuralDelta: "ನ್ಯೂರಲ್ ಫಲಿತಾಂಶ ಸ್ಥಿತಿ",
+      neuralDelta: "ಬದಲಾದ ಭಾವನೆ ಮತ್ತು ಉದ್ದೇಶ",
       neuralUnavailableShort: "ನ್ಯೂರಲ್ ಹೆಡ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ (LID ಮತ್ತು CMI ನೇರವಾಗಿ ಅಳೆಯಲಾಗಿದೆ)",
     },
     history: {
@@ -585,6 +632,22 @@ export const TRANSLATIONS = {
         "ಫಲಿತಾಂಶಗಳು ಸಂಭವನೀಯವಾಗಿವೆ, ವೈದ್ಯಕೀಯವಲ್ಲ. ಮಾನಸಿಕ ಆರೋಗ್ಯ ರೋಗನಿರ್ಣಯ ಅಥವಾ ನೇಮಕಾತಿಗಾಗಿ ಬಳಸಬೇಡಿ.",
       privacy: "ಸರ್ವರ್‌ನಲ್ಲಿ ಯಾವುದೇ ವೈಯಕ್ತಿಕ ಪಠ್ಯವನ್ನು ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ ಅಥವಾ ಲಾಗ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.",
       latency: "ವಿಳಂಬ",
+    },
+    translation: {
+      title: "ಸಂಪೂರ್ಣ ವಾಕ್ಯ ಏಕ-ಭಾಷಾ ಅನುವಾದ",
+      askPrompt: "ಈ ವಾಕ್ಯವನ್ನು ನೀವು ಯಾವ ಭಾಷೆಗೆ ಅನುವಾದಿಸಲು ಬಯಸುತ್ತೀರಿ?",
+      selectPlaceholder: "ಅನುವಾದ: ಮೂಲ ಪಠ್ಯ ಉಳಿಸಿ",
+      langEn: "ಸಂಪೂರ್ಣವಾಗಿ ಇಂಗ್ಲಿಷ್ (English) ಗೆ ಅನುವಾದಿಸಿ",
+      langHi: "ಸಂಪೂರ್ಣವಾಗಿ ಹಿಂದಿ (हिंदी) ಗೆ ಅನುವಾದಿಸಿ",
+      langKn: "ಸಂಪೂರ್ಣವಾಗಿ ಕನ್ನಡಕ್ಕೆ ಅನುವಾದಿಸಿ",
+      translating: "ಸಂಪೂರ್ಣ ವಾಕ್ಯವನ್ನು ಅನುವಾದಿಸಲಾಗುತ್ತಿದೆ…",
+      chooseHint:
+        "ಈ ಕೋಡ್-ಮಿಕ್ಸ್ಡ್ ವಾಕ್ಯವನ್ನು ಸಂಪೂರ್ಣವಾಗಿ ಒಂದೇ ಭಾಷೆಗೆ ಬದಲಾಯಿಸಲು ಮೇಲೆ English, हिंदी ಅಥವಾ ಕನ್ನಡ ಆಯ್ಕೆಮಾಡಿ.",
+      methodOnline: "LID-ಆಧಾರಿತ ಪಿವಟ್ + ಆನ್‌ಲೈನ್ ಅನುವಾದಕ",
+      methodOffline: "LID-ಆಧಾರಿತ ದ್ವಿಭಾಷಾ ಪದ ಅನುವಾದಕ",
+      wordBreakdown: "ಪತ್ತೆಯಾದ ಪದ ಮ್ಯಾಪಿಂಗ್",
+      copy: "ನಕಲಿಸಿ",
+      copied: "ನಕಲಾಗಿದೆ",
     },
   },
 };
